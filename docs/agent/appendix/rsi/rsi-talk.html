@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 自己改自己，谁来判它真的变强了？｜智能体自进化 · 组会</title>
+<style>
+:root{
+  --paper:#f8f6ee;
+  --deep:#12302e;
+  --ink:#16211f;
+  --ink2:#46534f;
+  --muted:#8b958f;
+  --rule:#d8d2c2;
+  --accent:#17635c;
+  --accent2:#2b7f72;
+  --amber:#c2683a;
+  --panel:#efebe0;
+  --panel2:#e6e9df;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2b29}
+body{color:var(--ink);font:17px/1.6 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;background:var(--paper);transform:translate(-50%,-50%) scale(var(--zoom,1));counter-reset:pg}
+.s{position:absolute;inset:0;display:none;flex-direction:column;padding:40px 64px 54px;counter-increment:pg}
+.s.on{display:flex}
+.s.dark{background:var(--deep);color:var(--paper)}
+h1,h2,h3,p,figure{margin:0}
+.k{display:block;font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--accent);margin-bottom:10px}
+.s.dark .k{color:#8ec6ae}
+h1{font-size:76px;line-height:1.16;letter-spacing:-.035em;font-weight:800;margin:26px 0 22px}
+h2{font-size:38px;line-height:1.28;letter-spacing:-.02em;font-weight:800}
+h3{font-size:19.5px;font-weight:700;line-height:1.4}
+.bd{flex:1;min-height:0;margin-top:20px;display:flex;flex-direction:column;justify-content:center}
+.bd>figure{flex:none}
+.lead{font-size:27px;line-height:1.55;color:var(--ink2);max-width:1000px}
+.s.dark .lead{color:#d8e4dc}
+.take{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:17px;align-items:baseline;padding-top:13px;border-top:1px solid var(--rule);font-size:18.5px;font-weight:600;line-height:1.62;letter-spacing:.005em;color:var(--ink)}
+.take::before{content:"小结";white-space:nowrap;font-size:11.5px;font-weight:700;letter-spacing:.2em;color:var(--amber);padding-top:1px}
+.s.dark .take{border-color:rgba(255,255,255,.22);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.two.wide{grid-template-columns:1.35fr 1fr}
+.two.narrow{grid-template-columns:1fr 1.25fr}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:var(--panel);border-top:3px solid var(--accent);padding:17px 19px 15px;border-radius:2px}
+.card.plain{border-top-color:var(--rule)}
+.card h3{margin-bottom:7px}
+.card p{font-size:16px;line-height:1.62;color:var(--ink2)}
+.card p+p{margin-top:6px}
+.card em{font-style:normal;font-weight:700;color:var(--accent);font-size:15px;letter-spacing:.04em;display:block;margin-bottom:4px}
+.rowl{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:13px 0;border-top:1px solid var(--rule);align-items:baseline}
+.rowl:last-child{border-bottom:1px solid var(--rule)}
+.rowl b{font-size:17px;color:var(--accent);letter-spacing:.02em}
+.rowl span{font-size:17px;line-height:1.55;color:var(--ink2)}
+.stat b{display:block;font:700 44px/1.05 Georgia,"Times New Roman",serif;color:var(--accent);letter-spacing:-.02em}
+.stat span{display:block;font-size:14.5px;color:var(--ink2);margin-top:7px;line-height:1.45}
+.stat.sm b{font-size:34px}
+figure{margin:0;min-height:0;display:flex;flex-direction:column;justify-content:center}
+figure img{display:block;max-width:100%;max-height:100%;object-fit:contain;margin:0 auto;cursor:zoom-in}
+.figbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.cap{font-size:13px;color:var(--muted);line-height:1.5;margin-top:9px;letter-spacing:.01em}
+.figcrop{overflow:hidden;margin:0 auto;width:100%}
+.figcrop>img{display:block;width:100%;height:auto;max-height:none;object-fit:fill;cursor:zoom-in}
+aside{display:none}
+.dl{font-size:13.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+.refs{font-size:13px;color:var(--muted);line-height:1.55;margin-top:12px}
+.refs b{font-size:12px;letter-spacing:.12em;margin-right:6px;color:var(--ink2)}
+.refs a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(23,99,92,.3);margin-right:12px;white-space:nowrap}
+.refs a:hover{border-bottom-color:var(--accent)}
+.src{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:12px;padding-top:9px;border-top:1px solid var(--rule)}
+.src b{color:var(--ink2);letter-spacing:.06em}
+.quote{background:var(--panel);border-left:4px solid var(--amber);padding:16px 20px;border-radius:2px}
+.quote p{font-size:16.5px;line-height:1.65;color:var(--ink2)}
+.tagline{font-size:15px;color:var(--ink2);line-height:1.68}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:14px;padding:5px 11px;background:var(--panel2);color:var(--accent);border-radius:2px;font-weight:700}
+.s.dark .chip{background:rgba(255,255,255,.1);color:#a9d6c2}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:16px;line-height:1.5}
+th{font-size:13px;letter-spacing:.1em;color:var(--muted);font-weight:700;border-bottom:2px solid var(--accent)}
+td b{color:var(--accent)}
+td.mono{font-family:Consolas,monospace;font-size:15px}
+
+/* cover */
+.cover{justify-content:center}
+.cover .mark{display:flex;align-items:center;gap:14px;font-size:14px;letter-spacing:.18em;color:#8ec6ae;font-weight:700}
+.cover .mark i{display:block;width:46px;height:2px;background:#7fb69c}
+.cover h1{color:#fff;margin-top:30px}
+.cover .lead{color:#cfe0d6;font-size:26px;margin-top:4px}
+.agenda{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:46px;border-top:1px solid rgba(255,255,255,.22);padding-top:18px;max-width:1010px}
+.agenda div{font-size:14.5px;color:#a8c2b7;line-height:1.5;padding-right:16px}
+.agenda b{display:block;font:700 15px/1 Georgia,serif;color:#e0a06b;margin-bottom:7px}
+.meta{margin-top:38px;font-size:15px;color:#8fa8a0;letter-spacing:.04em}
+.coverart{position:absolute;right:58px;top:118px;width:250px;height:250px;opacity:.95}
+
+.s::before{content:"RSI / 智能体自进化";position:absolute;left:64px;bottom:22px;font-size:11.5px;letter-spacing:.14em;color:#aab2ab}
+.s.dark::before{color:#6f8a80}
+.s::after{content:attr(data-pg);position:absolute;right:62px;bottom:20px;font:13px/1 Georgia,serif;color:#aab2ab}
+.s.dark::after{color:#6f8a80}
+
+nav{position:absolute;right:18px;top:18px;display:flex;gap:8px;opacity:.3}
+nav:hover{opacity:1}
+nav button{font:12px/1 "Microsoft YaHei",sans-serif;padding:7px 10px;background:rgba(255,255,255,.86);border:1px solid #cfc9b8;color:#33433f;border-radius:3px;cursor:pointer}
+nav button:disabled{opacity:.35;cursor:default}
+dialog{border:none;border-radius:4px;padding:16px;background:#fffdf7;color:var(--ink);max-width:96vw}
+dialog::backdrop{background:rgba(12,26,24,.82)}
+dialog h3{margin-bottom:10px;color:var(--accent)}
+dialog p{font-size:16px;line-height:1.75;color:var(--ink2);max-width:760px}
+dialog button{margin-top:14px;padding:7px 14px;font:13px/1 "Microsoft YaHei";background:var(--accent);color:#fff;border:none;border-radius:3px;cursor:pointer}
+#zoomFig img{max-width:88vw;max-height:76vh;display:block;object-fit:contain}
+[hidden]{display:none!important}
+@page{size:1280px 720px;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  main{position:static;left:auto;top:auto;transform:none;width:1280px;height:auto;overflow:visible;counter-reset:pg}
+  nav,dialog{display:none!important}
+  .s{display:flex!important;position:relative;inset:auto;height:720px;break-after:page;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .s:last-of-type{break-after:auto}
+  .s::after{content:counter(pg,decimal-leading-zero)}
+  .s::before,.s::after{print-color-adjust:exact}
+}
+</style>
+<body>
+<main>
+
+<!-- 01 封面 -->
+<section class="s dark cover on">
+  <div class="mark"><i></i>组会分享 · 智能体方向</div>
+  <h1>当智能体开始<br>改写自己</h1>
+  <p class="lead">自进化的能力边界与验证瓶颈：从 RSI 到 AgentX 的技术综述</p>
+  <div class="agenda">
+    <div><b>01</b>为什么需要自进化</div>
+    <div><b>02</b>两层范式：执行与验证</div>
+    <div><b>03</b>AgentX：架构拆解</div>
+    <div><b>04</b>同期事件与产业判断</div>
+    <div><b>05</b>就业形势与核心竞争力</div>
+  </div>
+  <p class="meta">约 25 分钟　·　最后留 5 分钟讨论</p>
+  <svg class="coverart" viewBox="0 0 260 260" aria-label="执行、验证、保留构成的闭环">
+    <g fill="none" stroke="#6fa88f" stroke-width="1.6">
+      <circle cx="130" cy="130" r="104"/>
+      <circle cx="130" cy="130" r="72" stroke-dasharray="2 8"/>
+    </g>
+    <g fill="#e0a06b">
+      <circle cx="130" cy="26" r="7"/><circle cx="220" cy="182" r="7"/><circle cx="40" cy="182" r="7"/>
+    </g>
+    <text x="130" y="128" text-anchor="middle" font-size="15" fill="#cfe0d6" font-family="Microsoft YaHei">改一版</text>
+    <text x="130" y="150" text-anchor="middle" font-size="12" fill="#8ec6ae" font-family="Microsoft YaHei">再验一次</text>
+  </svg>
+  <aside>开场先别急着讲技术。抛一个问题给全场：如果你的助手昨天被你纠正过一次，今天换一篇论文又犯同一个错，我们会说它「学会」了吗？今天用一个问题贯穿全场：一次失败，到底能不能变成下一次的起点。最后会回到我们自己的项目上，说三件具体能做的事。</aside>
+</section>
+
+<!-- 02 起点 -->
+<section class="s">
+  <div class="k">01 / 起点</div>
+  <h2>智能体已具备端到端交付能力</h2>
+  <div class="bd">
+    <div class="two wide" style="align-items:start">
+      <div>
+        <div class="rowl" style="border-top:none"><b>写代码</b><span>Claude Code、Codex：读仓库、改文件、跑测试，最后交给工程师一个可以 review 的 diff。</span></div>
+        <div class="rowl"><b>做调研</b><span>Deep Research：拆问题、多源检索、交叉核对，交付一份带引用的报告。</span></div>
+        <div class="rowl"><b>用工具</b><span>终端、浏览器、内部 API：连续几十步操作，中途出错会自己折回来。</span></div>
+        <div class="rowl"><b>干得久</b><span>任务时长从「一分钟问答」拉长到「几小时工程」，人可以离开屏幕。</span></div>
+      </div>
+      <div class="card" style="border-top-color:var(--amber)">
+        <em>一个可以对照的数字</em>
+        <div class="stat" style="margin:6px 0 4px"><b>80%+</b><span>Anthropic 内部，AI 生成代码在代码审核中的通过占比<br>（2025 年初为个位数 → 2026 年中超过 80%，公司对外口径）</span></div>
+        <p style="margin-top:12px">注意这句话的限定：<b style="color:var(--amber)">在审核流程里</b>通过。审核流程本身就是判据。</p>
+      </div>
+    </div>
+    <p class="refs"><b>原文与基准</b><a href="https://www.anthropic.com/claude-code" target="_blank" rel="noopener">Anthropic · Claude Code</a><a href="https://openai.com/codex/" target="_blank" rel="noopener">OpenAI · Codex</a><a href="https://openai.com/index/introducing-deep-research/" target="_blank" rel="noopener">Deep Research</a><a href="https://www.swebench.com/" target="_blank" rel="noopener">SWE-bench</a><a href="https://www.tbench.ai/" target="_blank" rel="noopener">Terminal-Bench</a><a href="https://os-world.github.io/" target="_blank" rel="noopener">OSWorld</a><a href="https://openai.com/index/browsecomp/" target="_blank" rel="noopener">BrowseComp</a></p>
+  </div>
+  <p class="take">这些能力的共同特征在于：交付物可被检验，而不只是被阅读。</p>
+  <aside>这一页只做一件事：让大家承认「能力已经到了能干活的程度」。不要停在 demo 层面——强调交付物是可检查的：代码有 diff 和测试，报告可以点引用。底部那排链接是可以现场点开的：Claude Code 与 Codex 是产品，SWE-bench、Terminal-Bench、OSWorld、BrowseComp 是四个公认基准，都可以直接查榜单数字。紧接着要埋一句：能检查，不等于已经检查对了。这句话是后面所有内容的引子。</aside>
+</section>
+
+<!-- 03 卡点 -->
+<section class="s">
+  <div class="k">01 / 卡点</div>
+  <h2>能力可以交付，经验无法沉淀</h2>
+  <div class="bd">
+    <div style="width:100%;max-width:1150px;margin:0 auto">
+      <svg viewBox="0 0 1150 310" style="width:100%;height:auto;display:block" aria-label="单次纠正与跨任务学习的两条路径对比">
+        <defs>
+          <marker id="k1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b958f"/></marker>
+          <marker id="k2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17635c"/></marker>
+          <marker id="k3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5673f"/></marker>
+        </defs>
+
+        <text x="30" y="28" font-family="Microsoft YaHei" font-size="13" font-weight="700" fill="#8b958f" letter-spacing="1.6">现状 · 纠正只改变这一次的输出</text>
+        <g font-family="Microsoft YaHei">
+          <rect x="30" y="40" width="240" height="70" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="50" y="68" font-size="14.5" font-weight="700" fill="#16211f">周一 · 论文 A</text>
+          <text x="50" y="90" font-size="11.5" fill="#5b6763">漏读测试集，人工补正</text>
+
+          <rect x="296" y="40" width="240" height="70" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="316" y="68" font-size="14.5" font-weight="700" fill="#16211f">周一晚 · 会话结束</text>
+          <text x="316" y="90" font-size="11.5" fill="#5b6763">纠正只留在这一次输出里</text>
+
+          <rect x="562" y="40" width="240" height="70" rx="3" fill="#f6e7da" stroke="#d9a67f"/>
+          <text x="582" y="68" font-size="14.5" font-weight="700" fill="#8a4520">周二 · 论文 B</text>
+          <text x="582" y="90" font-size="11.5" fill="#9a6240">同一错误再次出现</text>
+
+          <rect x="828" y="40" width="240" height="70" rx="3" fill="none" stroke="#c0b6a2" stroke-dasharray="5 4"/>
+          <text x="848" y="68" font-size="14.5" font-weight="700" fill="#6d7773">下一轮 · 依旧从零开始</text>
+          <text x="848" y="90" font-size="11.5" fill="#8b958f">没有规则，也没有新题</text>
+        </g>
+        <g stroke="#8b958f" stroke-width="1.6" fill="none" marker-end="url(#k1)">
+          <path d="M272 75H290"/><path d="M538 75H556"/><path d="M804 75H822"/>
+        </g>
+
+        <text x="30" y="176" font-family="Microsoft YaHei" font-size="13" font-weight="700" fill="#17635c" letter-spacing="1.6">目标 · 纠正改变下一次的做法</text>
+        <g font-family="Microsoft YaHei">
+          <rect x="30" y="190" width="240" height="70" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="50" y="218" font-size="14.5" font-weight="700" fill="#16211f">① 指出问题</text>
+          <text x="50" y="240" font-size="11.5" fill="#5b6763">漏读测试集这一条规则缺失</text>
+
+          <rect x="296" y="190" width="240" height="70" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="316" y="218" font-size="14.5" font-weight="700" fill="#16211f">② 写成规则</text>
+          <text x="316" y="240" font-size="11.5" fill="#5b6763">读表清单，可复用、可版本化</text>
+
+          <rect x="562" y="190" width="240" height="70" rx="3" fill="#17635c"/>
+          <text x="582" y="218" font-size="14.5" font-weight="700" fill="#ffffff">③ 新题验收</text>
+          <text x="582" y="240" font-size="11.5" fill="#bcd9cc">换另一批表格重跑，比遗漏率</text>
+
+          <rect x="828" y="190" width="240" height="70" rx="3" fill="#12302e"/>
+          <text x="848" y="218" font-size="14.5" font-weight="700" fill="#ffffff">④ 起点抬高一格</text>
+          <text x="848" y="240" font-size="11.5" fill="#9ec2b3">下一任务直接受益</text>
+        </g>
+        <g stroke="#17635c" stroke-width="1.6" fill="none" marker-end="url(#k2)">
+          <path d="M272 225H290"/><path d="M538 225H556"/><path d="M804 225H822"/>
+        </g>
+        <g stroke="#b5673f" stroke-width="1.5" fill="none" marker-end="url(#k3)" stroke-dasharray="5 4">
+          <path d="M682 262V288H416V266"/>
+        </g>
+        <text x="549" y="305" text-anchor="middle" font-family="Microsoft YaHei" font-size="11.5" fill="#9a6240">未通过 → 改规则再验，直到判据认可</text>
+      </svg>
+    </div>
+    <div class="three" style="margin-top:14px;gap:16px">
+      <div class="card plain" style="padding:12px 16px"><h3 style="font-size:16.5px">① 没有裁判 <span style="font-weight:400;color:var(--ink2)">· 判不了对错</span></h3><p style="font-size:14.5px">反馈滞后且昂贵，许多场景没有标准答案。</p></div>
+      <div class="card plain" style="padding:12px 16px"><h3 style="font-size:16.5px">② 没有留痕 <span style="font-weight:400;color:var(--ink2)">· 留不下经验</span></h3><p style="font-size:14.5px">成功散落在日志里，未沉淀为可复用的方法。</p></div>
+      <div class="card plain" style="padding:12px 16px"><h3 style="font-size:16.5px">③ 没有回滚 <span style="font-weight:400;color:var(--ink2)">· 收不住偏差</span></h3><p style="font-size:14.5px">自我改动会自我强化，一次小偏差被下一轮放大。</p></div>
+    </div>
+  </div>
+  <p class="take">单次输出的纠正，与后续行为的改变，属于两个不同层次的问题。</p>
+  <aside>这一页是全场的情感锚点，讲慢一点。可以现场问：谁有过反复粘贴同一段提示词、反复提醒同一个格式要求的经历？那就是人在替系统承担「跨任务学习」的成本。上图对照两条路径：上排每一次纠正都在会话结束时清零，下排把纠正写成规则、再用新题验收。三个缺口对应后面的三层机制：验证、沉淀、回滚，一个都不能少。</aside>
+</section>
+
+<!-- 04 定义 -->
+<section class="s">
+  <div class="k">01 / 定义</div>
+  <h2>自进化的工程定义：可验证的自我修改</h2>
+  <div class="bd">
+    <p class="lead" style="font-size:20px;line-height:1.6;max-width:1150px;border-left:3px solid var(--accent);padding-left:18px">系统把执行反馈转化为对<b style="color:var(--accent)">自身</b>的修改，并在<b style="color:var(--accent)">独立任务</b>上验证：有效则保留，无效则回滚——于是下一轮的起点高于这一轮。</p>
+    <div class="two wide" style="gap:34px;margin-top:20px;align-items:center">
+      <figure style="max-width:100%">
+        <svg viewBox="0 0 620 300" style="width:100%;height:auto;display:block" aria-label="三轮迭代中起点逐轮抬高的台阶图">
+          <defs>
+            <marker id="d1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17635c"/></marker>
+            <marker id="d2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5673f"/></marker>
+          </defs>
+          <path d="M16 272H604" stroke="#d8d2c2" stroke-width="1.2"/>
+          <g fill="#efebe0" stroke="#c9c2b0" stroke-width="1">
+            <rect x="40" y="226" width="130" height="46"/>
+            <rect x="216" y="166" width="130" height="106"/>
+            <rect x="392" y="106" width="130" height="166"/>
+          </g>
+          <g stroke="#17635c" stroke-width="2.4">
+            <path d="M40 226H170"/><path d="M216 166H346"/><path d="M392 106H522"/>
+          </g>
+          <g font-family="Microsoft YaHei" text-anchor="middle">
+            <text x="105" y="254" font-size="13" font-weight="700" fill="#17635c">第 1 轮</text>
+            <text x="281" y="196" font-size="13" font-weight="700" fill="#17635c">第 2 轮</text>
+            <text x="457" y="136" font-size="13" font-weight="700" fill="#17635c">第 3 轮</text>
+            <text x="281" y="222" font-size="11" fill="#7d8781">有效改动开始累积</text>
+            <text x="457" y="162" font-size="11" fill="#7d8781">同一判据，更高起点</text>
+          </g>
+          <g stroke="#17635c" stroke-width="1.5" fill="none" marker-end="url(#d1)">
+            <path d="M172 240C196 240 198 182 212 178"/>
+            <path d="M348 180C372 180 374 122 388 118"/>
+          </g>
+          <g stroke="#b5673f" stroke-width="1.3" fill="none" stroke-dasharray="4 4" marker-end="url(#d2)">
+            <path d="M556 268V104"/>
+          </g>
+          <text font-family="Microsoft YaHei" font-size="11.5" fill="#9a6240" font-weight="700" text-anchor="middle"><tspan x="577" y="150">起</tspan><tspan x="577" dy="15">点</tspan><tspan x="577" dy="15">逐</tspan><tspan x="577" dy="15">轮</tspan><tspan x="577" dy="15">抬</tspan><tspan x="577" dy="15">高</tspan></text>
+          <g font-family="Microsoft YaHei" font-size="11" fill="#8b958f">
+            <path d="M40 292H66" stroke="#17635c" stroke-width="1.5"/>
+            <text x="74" y="296">有效 → 保留，成为新基线</text>
+            <path d="M232 292H258" stroke="#b5673f" stroke-width="1.3" stroke-dasharray="4 4"/>
+            <text x="266" y="296">无效 → 回滚，并记为负样本</text>
+          </g>
+        </svg>
+      </figure>
+      <div>
+        <div class="rowl" style="border-top:none;grid-template-columns:88px 1fr;padding:11px 0"><b style="font-size:16px">改什么</b><span style="font-size:15.5px">提示词、技能手册、工具链、上下文策略；重则模型权重，轻则用户专属层。</span></div>
+        <div class="rowl" style="grid-template-columns:88px 1fr;padding:11px 0"><b style="font-size:16px">判什么</b><span style="font-size:15.5px">单元测试、A/B 实验、沙箱重跑、独立评审团。判据不能由被改的一方提供。</span></div>
+        <div class="rowl" style="grid-template-columns:88px 1fr;padding:11px 0"><b style="font-size:16px">留什么</b><span style="font-size:15.5px">版本、轨迹、约束。改坏能退回，改对能查到为什么对。</span></div>
+        <div class="rowl" style="grid-template-columns:88px 1fr;padding:11px 0"><b style="font-size:16px">复用给谁</b><span style="font-size:15.5px">下一个任务、下一个会话、下一个用户。只在原地生效的不算进化。</span></div>
+      </div>
+    </div>
+    <p class="tagline" style="margin-top:16px;font-size:15px">它不等同于：<b>记忆</b>（存下来不等于会用）· <b>重试</b>（同一条路再走一遍）· <b>自我反思</b>（自己说自己对了）。三者都缺了同一样东西——<b style="color:var(--accent)">换一批题再考一次</b>。</p>
+  </div>
+  <p class="take">唯一的判据是：系统在后续独立任务上的表现，是否确有提升。</p>
+  <aside>RSI 的全称是递归自我改进（Recursive Self-Improvement）。这里取的是工程上的窄定义，不把记忆、重试、反思都算进来——否则什么都能叫自进化，讨论就没法进行了。左边的台阶图想说明一件事：抬高来自「验证通过才保留」，反复重跑本身不产生台阶。特别强调「独立」两个字：如果验证用的就是刚才改对的那道题，系统学到的只是答案。</aside>
+</section>
+
+<!-- 05 两层范式 -->
+<section class="s">
+  <div class="k">02 / 范式</div>
+  <h2>双层范式：内层修改，外层验证</h2>
+  <div class="bd">
+    <div class="figbox" style="flex:none;height:250px">
+      <svg viewBox="0 0 640 205" style="width:100%;height:100%;max-height:250px" aria-label="执行、判决、保留或回滚构成的闭环">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0L10 5L0 10z" fill="#17635c"/>
+          </marker>
+          <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0L10 5L0 10z" fill="#c2683a"/>
+          </marker>
+        </defs>
+        <rect x="8" y="26" width="176" height="80" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+        <text x="96" y="58" text-anchor="middle" font-size="18" font-weight="700" fill="#16211f" font-family="Microsoft YaHei">执行轨迹</text>
+        <text x="96" y="82" text-anchor="middle" font-size="13" fill="#5b6763" font-family="Microsoft YaHei">成功 / 失败 / 日志</text>
+        <rect x="232" y="26" width="176" height="80" rx="3" fill="#17635c"/>
+        <text x="320" y="58" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff" font-family="Microsoft YaHei">内层 · 改一版</text>
+        <text x="320" y="82" text-anchor="middle" font-size="13" fill="#bcd9cc" font-family="Microsoft YaHei">skill / prompt / 参数 / 工具</text>
+        <rect x="456" y="26" width="176" height="80" rx="3" fill="#c2683a"/>
+        <text x="544" y="58" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff" font-family="Microsoft YaHei">外层 · 新题判决</text>
+        <text x="544" y="82" text-anchor="middle" font-size="13" fill="#f6d8c4" font-family="Microsoft YaHei">A/B · 测试 · 沙箱 · 评审</text>
+        <g stroke="#17635c" stroke-width="2" marker-end="url(#ar)" fill="none">
+          <path d="M188 66H226"/><path d="M412 66H450"/>
+        </g>
+        <path d="M544 112V168H96V116" fill="none" stroke="#c2683a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar2)"/>
+        <text x="320" y="160" text-anchor="middle" font-size="13.5" fill="#c2683a" font-family="Microsoft YaHei" font-weight="700">有效 → 保留；无效 → 回滚，并记成负样本</text>
+      </svg>
+    </div>
+    <div class="two" style="margin-top:6px">
+      <div class="card"><h3>内层：把经验写成候选改动</h3><p>发现「漏读测试集」→ 改一条读表清单 → 用候选版本重跑任务。它便宜、频繁、可以每天几十次。</p></div>
+      <div class="card" style="border-top-color:var(--amber)"><h3>外层：用没参与改动的题验收</h3><p>旧版、新版跑同一批<b>新</b>表格；比遗漏率，也比耗时和新增错误。它昂贵、稀疏，一个结论管很久。</p></div>
+    </div>
+    <p class="tagline" style="margin-top:18px">三条铁律：① 验证集不能参与改动　② 每次改动必须可回滚　③ 判据本身也要进化</p>
+  </div>
+  <p class="take">缺少外层验证，内层修改只能形成自我强化，无法构成真正的进化。</p>
+  <aside>这是我读这些系统时用的一副眼镜，不是所有论文的统一术语。重点讲两层的时间尺度差异：内层一天几十次，外层一周一次；内层便宜，外层贵。如果外层只看刚才改对的那道题，就永远分不清「记住答案」和「学到方法」。</aside>
+</section>
+
+<!-- 06 三条路径 + 一个应用 -->
+<section class="s">
+  <div class="k">02 / 现状</div>
+  <h2>三条改造路径，与一个应用闭环</h2>
+  <div class="bd">
+    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:9px">
+      <span class="chip">三条路径</span><span class="tagline" style="font-size:14.5px">区别在于「改在哪里」：外围装备、模型权重、专属适配层</span>
+    </div>
+    <div class="three" style="gap:16px">
+      <div class="card" style="padding:14px 17px"><em>改外围 · 谷歌 Harness²</em><h3 style="font-size:17.5px">只改外围，不动权重</h3><p style="font-size:15px">双层递归：内层改提示、工具、技能库；外层自动设计对照实验，新版真的更好才保留。改动可版本化、可跨模型共享。</p><p style="font-size:14.5px;color:var(--accent);font-weight:700">GLM-5 装上后 WorkBuddy-Bench +11.5，反超 Gemini 3.5 Flash；框架开源</p></div>
+      <div class="card" style="padding:14px 17px"><em>改权重 · 腾讯 Terminal-RSI</em><h3 style="font-size:17.5px">把经验写进参数</h3><p style="font-size:15px">从已验证轨迹提炼操作手册 → 新沙箱复验 → 才进训练集 → 用强化学习写进参数。两轮交替，每轮都有门控。</p><p style="font-size:14.5px;color:var(--accent);font-weight:700">Terminal-Bench 四子集均值 21% → 51%；只验证了 27B 一个规模</p></div>
+      <div class="card" style="padding:14px 17px"><em>改专属层 · 通衍灵智</em><h3 style="font-size:17.5px">为每个组织挂一层 LoRA</h3><p style="font-size:15px">每个用户或企业一层 Personal LoRA。Evaluator 先筛反馈，新旧版本同批任务重跑，退化就回滚；评估模块自己也被反向改进。</p><p style="font-size:14.5px;color:var(--accent);font-weight:700">不改通用能力，专攻「变成你的」；全自动流程仍在研发</p></div>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:20px 0 9px">
+      <span class="chip" style="background:#f3e2d5;color:#8a4520">一个应用</span><span class="tagline" style="font-size:14.5px">AgentX 不属于上面任何一类——它把三条路径串成了一个研发闭环</span>
+    </div>
+    <div class="card" style="border-top-color:var(--amber);padding:15px 18px">
+      <div style="display:grid;grid-template-columns:186px 1fr;gap:18px;align-items:start">
+        <div><em style="color:var(--amber)">应用案例 · 快手 AgentX</em><h3 style="font-size:17px;line-height:1.35">以线上 A/B 为裁判的<br>研发闭环</h3></div>
+        <div>
+          <p style="font-size:15px">三个智能体加一套 Harness：Brainstorm 出方案、Developing 写代码、Evaluation 上线判决，Harness Evolution 负责改写三者的「岗位说明书」。<b>Harness 是架构层，不是第四个智能体。</b></p>
+          <p style="font-size:14.5px;color:var(--amber);font-weight:700;margin-top:5px">3 周 374 个想法 → 10 个上线版本；年化收益超 1 亿元</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="take">改造的层级可以不同，但都必须通过同一道关口：验证与回滚。</p>
+  <aside>这里要讲清一个分类：前三个是「改造空间」的三种选择——改外围（技能、提示、工具）、改权重（强化学习写入参数）、改专属层（LoRA 适配）。AgentX 不是第四种改法，它是应用案例：三个智能体负责执行，Harness 是串起它们、并被轨迹持续改写的架构层，不是第四个智能体。为什么先看这三个？因为它们证明这不是论文幻想，而是已经落地的三种工程答案。</aside>
+</section>
+
+<!-- 07 AgentX 问题 -->
+<section class="s">
+  <div class="k">03 / AgentX · 要解决什么</div>
+  <h2>工业场景的验证瓶颈：从想法到上线</h2>
+  <div class="bd">
+    <figure style="max-width:840px;width:100%;margin:0 auto">
+      <div class="figcrop" style="aspect-ratio:1779/560"><img src="paper_reading/image/agentx/1795576962665.png" alt="人工驱动的推荐迭代流水线 vs 智能体驱动的自迭代闭环"></div>
+      <p class="cap">原文 Figure 1：左边是人驱动的流水线（数据工程 → 算法 → 研究 → 上线），右边是智能体驱动的自迭代闭环。</p>
+    </figure>
+    <div class="three" style="margin-top:18px;gap:16px">
+      <div class="card plain" style="padding:12px 15px"><h3 style="font-size:16.5px">假设一失效</h3><p style="font-size:15px">环境能给出可核验信号 —— 现实里信号来自滞后数周的线上 A/B。</p></div>
+      <div class="card plain" style="padding:12px 15px"><h3 style="font-size:16.5px">假设二失效</h3><p style="font-size:15px">单条轨迹能判定成败 —— 现实里不上线就不知道。</p></div>
+      <div class="card plain" style="padding:12px 15px"><h3 style="font-size:16.5px">假设三失效</h3><p style="font-size:15px">优化目标固定 —— 现实里目标随业务与流量漂移。</p></div>
+    </div>
+    <p class="tagline" style="margin-top:14px;color:var(--accent);font-weight:700;font-size:16px">于是创新规模只能随人力线性增长，不能复利——想得多快，取决于招得多少人。</p>
+  </div>
+  <p class="take">制约因素不在候选的生成，而在候选的验证。</p>
+  <aside>读这篇论文，最有价值的不是它的架构，而是它承认了一件事：实验室里那套「环境给奖励、单条轨迹判成败」的假设，放到工业场景里一条都不成立。这恰好回到前面讲的：外层验证在真实世界里是最贵的那一环。也正因为贵，才值得用智能体把它工业化。</aside>
+</section>
+
+<!-- 08 整体架构 -->
+<section class="s">
+  <div class="k">03 / AgentX · 整体架构</div>
+  <h2>总体架构：三个智能体与一套 Harness</h2>
+  <div class="bd">
+    <div class="two" style="grid-template-columns:1.5fr 1fr;gap:30px;align-items:center">
+      <figure style="width:100%">
+        <div class="figcrop" style="aspect-ratio:1759/855"><img src="paper_reading/image/agentx/1795584319304.png" alt="AgentX 总体框架：Brainstorm、Developing、Evaluation 与 Harness Evolution 组成的闭环"></div>
+        <p class="cap">原文 Figure 2：上排是执行链，下方是数据层，右侧红线把失败的实验送回 Brainstorm。</p>
+      </figure>
+      <div>
+        <div style="border-top:1px solid var(--rule);padding:12px 0">
+          <b style="display:block;font-size:15.5px;color:var(--accent);letter-spacing:.02em">Brainstorm</b>
+          <p class="tagline" style="font-size:15px;margin-top:3px">把模糊需求变成有边界的可执行方案。</p>
+        </div>
+        <div style="border-top:1px solid var(--rule);padding:12px 0">
+          <b style="display:block;font-size:15.5px;color:var(--accent);letter-spacing:.02em">Developing</b>
+          <p class="tagline" style="font-size:15px;margin-top:3px">把方案变成敢上线的代码，而非仅能跑通的代码。</p>
+        </div>
+        <div style="border-top:1px solid var(--rule);padding:12px 0">
+          <b style="display:block;font-size:15.5px;color:var(--accent);letter-spacing:.02em">Evaluation</b>
+          <p class="tagline" style="font-size:15px;margin-top:3px">安全上线、A/B 判决，把成败都变成资产。</p>
+        </div>
+        <div style="border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0">
+          <b style="display:block;font-size:15.5px;color:var(--amber);letter-spacing:.02em">Harness Evolution</b>
+          <p class="tagline" style="font-size:15px;margin-top:3px">从轨迹提炼语义梯度，改写三者的岗位说明书。</p>
+        </div>
+        <p class="tagline" style="margin-top:12px;font-size:13.5px;color:var(--muted)">前三个是智能体，第四个是架构层——它没有独立的执行职责，只负责改前三个的规格。</p>
+      </div>
+    </div>
+  </div>
+  <p class="take">架构的关键在于回环：失败的实验必须转化为下一轮的约束条件。</p>
+  <aside>先让大家看一分钟图，别急着解释。提示三个观察点：第一，外圈那四个 Harness Evolve 箭头，说明每一环都在被上一轮的轨迹修改；第二，下面是数据层，知识库不是附件而是燃料；第三，右侧红色回环，失败的实验没有消失，它变成了「约束」。这三件事合起来才是「闭环」。右侧清单要点明一件事：只有三个智能体，Harness 是架构层，不是第四个智能体。</aside>
+</section>
+
+<!-- 09 Brainstorm -->
+<section class="s">
+  <div class="k">03 / AgentX · ① Brainstorm</div>
+  <h2>Brainstorm：在约束内生成候选</h2>
+  <div class="bd">
+    <div class="two wide" style="gap:26px;align-items:center">
+      <figure>
+        <div class="figcrop" style="aspect-ratio:1784/940"><img src="paper_reading/image/agentx/1795586930625.png" alt="Brainstorm Agent 工作流：问题界定、候选生成、验证、materialize"></div>
+        <p class="cap">原文 Figure 3：左侧四个证据源接入 produce，右侧是问题界定与 validate 回路。</p>
+      </figure>
+      <div>
+        <div class="rowl" style="border-top:none"><b>划边界</b><span>目标、能碰哪些业务、哪些不能改、有什么限制、输出要满足什么。缺的给默认值，给不了的回去问人。</span></div>
+        <div class="rowl"><b>分梯队</b><span>可直接做 / 先验证再做 / 远期储备。黑名单防「炒冷饭」，上一轮否掉的这轮不再出现。</span></div>
+        <div class="rowl"><b>配证据</b><span>实验库（别踩过的坑）、系统库（脱离实际的方案）、数据分析、论文库——四个来源都能一票否决。</span></div>
+        <div class="rowl"><b>出交付</b><span>materialize 成结构化方案，人只做最后复核，不做第一稿。</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="take">候选的质量取决于约束的清晰度，而非生成的数量。</p>
+  <aside>这一环最能迁移到我们自己的科研：它本质上是一套「提问模板 + 证据打分」。大家写论文提 idea 时，如果能把「这个想法凭什么可能有戏」拆成四条证据来源，讨论效率会高很多。另外注意「黑名单」这个设计：它解决的是大模型最爱干的事——反复给你推荐同一个被否掉的方案。</aside>
+</section>
+
+<!-- 10 Developing -->
+<section class="s">
+  <div class="k">03 / AgentX · ② Developing</div>
+  <h2>Developing：从可运行到可上线</h2>
+  <div class="bd">
+    <div class="two narrow" style="gap:26px;align-items:center">
+      <div>
+        <div class="rowl" style="border-top:none"><b>问题在哪</b><span>仓库大、规范没写进文档、有些 bug 编译期查不出来——上线才崩。</span></div>
+        <div class="rowl"><b>怎么解</b><span>配一套 harness：字段查询工具、排序 DSL 检查器、C++ 语法检查、会自己积累规则的 linter。</span></div>
+        <div class="rowl"><b>离线链路</b><span>先写清策略 → 代码与策略对齐 → 专家并行独立评审 → 指标由规则从日志抽取，不许模型自己总结。</span></div>
+        <div class="rowl"><b>打分</b><span>八个维度加权：属性幻觉 22%、正确性循环 18%、人工介入 18%——编数据最贵。</span></div>
+      </div>
+      <figure>
+        <div class="figcrop" style="aspect-ratio:1902/740"><img src="paper_reading/image/agentx/1795595724729.png" alt="Developing Agent 在线策略链路：四阶段流水线加 Case Toolbox"></div>
+        <p class="cap">原文 Figure 4：下排是四阶段流水线，上排 Case Toolbox 持续注入约束检查与上下文检索。</p>
+      </figure>
+    </div>
+  </div>
+  <p class="take">设计原则是：允许判断环节出错，不允许事实环节编造。</p>
+  <aside>念一下论文里那句核心设计思路：允许大模型在主观判断环节出错，但所有客观事实必须由确定性代码生成。这句话我认为是整个工程化智能体的分水岭。可以举个反例：让模型自己从训练日志里「总结」指标，它会把波动说成提升——这不是能力问题，是架构问题。另外那八个权重的表也很值得看，幻觉类错误权重最高，说明他们踩过坑。</aside>
+</section>
+
+<!-- 11 Evaluation -->
+<section class="s">
+  <div class="k">03 / AgentX · ③ Evaluation</div>
+  <h2>Evaluation：判决即训练信号</h2>
+  <div class="bd">
+    <div class="two narrow" style="gap:24px;align-items:center">
+      <figure>
+        <div class="figcrop" style="aspect-ratio:1387/1015"><img src="paper_reading/image/agentx/1795620984264.png" alt="Evaluation Agent 架构：A/B 判决、安全部署、探索资产、上游智能体"></div>
+        <p class="cap">原文 Figure 6：判决与部署两条主链，加「失败资产化 → 约束空间 → 修剪上游候选」的回路。</p>
+      </figure>
+      <div>
+        <div class="rowl" style="border-top:none"><b>三档判决</b><span>KEEP（显著且无护栏否决）→ 全量；EXTEND → 再观察一轮；DISCARD → 也入库，不丢。</span></div>
+        <div class="rowl"><b>失败资产化</b><span>负面结果 → 标准化日志 → 四维约束空间 → 反过来修剪 Brainstorm 的候选。</span></div>
+        <div class="rowl"><b>安全上线</b><span>走 OpenAPI 网关、配比校验、统计与护栏引擎（CUPED / DiD / 分组对照）。</span></div>
+        <div class="rowl"><b>它的产出</b><span>不只是「第几版赢了」，而是能拿去优化系统的有效奖励信号。</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="take">仅报告指标上升不足以支撑学习，必须给出可归因的解释。</p>
+  <aside>这一页是全场的技术重点之一。很多人以为评测就是打个分，但这里的评测要干三件事：安全上线、判定留存、把结论结构化喂回去。特别注意「DISCARD 也入库」——如果失败被丢掉，下一轮还会提同样的方案。这就是为什么大模型做研发容易原地打转。</aside>
+</section>
+
+<!-- 12 Harness Evolution -->
+<section class="s">
+  <div class="k">03 / AgentX · ④ Harness Evolution</div>
+  <h2>Harness Evolution：改规范，不改权重</h2>
+  <div class="bd">
+    <div class="figbox" style="flex:none;height:200px">
+      <svg viewBox="0 0 600 175" style="width:100%;height:100%;max-height:200px" aria-label="轨迹到语义梯度再到智能体规范的回路">
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17635c"/></marker>
+        <marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2683a"/></marker></defs>
+        <rect x="6" y="24" width="172" height="76" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+        <text x="92" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#16211f" font-family="Microsoft YaHei">完整执行轨迹</text>
+        <text x="92" y="78" text-anchor="middle" font-size="13" fill="#5b6763" font-family="Microsoft YaHei">成功 + 失败 + 归因</text>
+        <rect x="222" y="24" width="160" height="76" rx="3" fill="#17635c"/>
+        <text x="302" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="Microsoft YaHei">语义梯度 SGPO</text>
+        <text x="302" y="78" text-anchor="middle" font-size="13" fill="#bcd9cc" font-family="Microsoft YaHei">哪里做错了，怎么改</text>
+        <rect x="426" y="24" width="168" height="76" rx="3" fill="#c2683a"/>
+        <text x="510" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="Microsoft YaHei">子智能体规范</text>
+        <text x="510" y="78" text-anchor="middle" font-size="13" fill="#f6d8c4" font-family="Microsoft YaHei">skill / 角色 / 检查清单</text>
+        <g stroke="#17635c" stroke-width="2" fill="none" marker-end="url(#ar3)"><path d="M182 62H216"/><path d="M386 62H420"/></g>
+        <path d="M510 104V150H92V106" fill="none" stroke="#c2683a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar4)"/>
+        <text x="300" y="143" text-anchor="middle" font-size="13" fill="#c2683a" font-family="Microsoft YaHei" font-weight="700">下一轮用新的说明书再干一遍</text>
+      </svg>
+    </div>
+    <div class="three" style="margin-top:8px">
+      <div class="card"><h3>为什么不改权重</h3><p>改说明书便宜、可读、可回滚，也不锁死底座。换个模型，说明书还能带走。</p></div>
+      <div class="card"><h3>它带来了什么</h3><p>论文里「单节点周产出翻倍」主要来自这一层——同样的模型，打法变了。</p></div>
+      <div class="card"><h3>它的风险</h3><p>说明书会漂移、会过拟合上一轮。所以这一层自己的改动，也必须有外层盯着。</p></div>
+    </div>
+  </div>
+  <p class="take">改权重成本高、周期长；改 harness 成本低、迭代快，且可跨模型迁移。</p>
+  <aside>这一环论文写得比较抽象，我用一句话概括：它不改模型参数，改的是每个子智能体的「岗位说明书」——角色怎么定义、先查什么、什么情况必须停下来问人。这跟我们写 prompt、写 skill 是同一件事，只不过它是自动的、并且有评测兜底。为什么强调「不改权重」？因为改权重需要训练基础设施，改说明书只需要一个能跑的评测集——这是我们课题组真正够得着的部分。</aside>
+</section>
+
+<!-- 13 结果 -->
+<section class="s">
+  <div class="k">03 / AgentX · 结果</div>
+  <h2>实证结果：三周 374 个候选，10 个上线</h2>
+  <div class="bd">
+    <div class="four" style="gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:20px 0">
+      <div class="stat"><b>374</b><span>三周内产出的<br>可执行想法</span></div>
+      <div class="stat"><b>10</b><span>最终上线的版本<br>淘汰率 97.3%</span></div>
+      <div class="stat"><b>8×</b><span>单节点并发能力<br>对比人工工程师</span></div>
+      <div class="stat"><b>3.7×</b><span>业务收益<br>对比人工</span></div>
+    </div>
+    <div class="two" style="margin-top:24px;gap:28px">
+      <div>
+        <h3 style="color:var(--accent);margin-bottom:6px">这意味着什么</h3>
+        <p class="tagline">重点不是「374 个想法」，而是<b>那 364 个被拦下来的</b>。生成变便宜之后，系统的价值几乎全部落在「筛」上——筛选能力决定了算力是投资还是浪费。</p>
+        <p class="tagline" style="margin-top:8px">用户 App 使用时长 +0.561%，折合年化超 1 亿元。这个数字很小，但它是真实线上跑出来的。</p>
+      </div>
+      <div>
+        <h3 style="color:var(--amber);margin-bottom:6px">不能过度外推</h3>
+        <p class="tagline">单一业务（快手首页信息流 + 生活服务）、单一周期（三周）、系统未开源、结论依赖自家 A/B 基础设施。换一个没有成熟实验平台的团队，这套东西跑不起来。</p>
+      </div>
+    </div>
+  </div>
+  <p class="take">收益主要来自筛选效率的提升，而非生成能力的提升。</p>
+  <aside>很多人看到这篇论文的第一反应是「AI 要替代算法工程师了」。我的读法相反：它替代的是「执行」，放大了「判断」。374 进 10 出，中间那 364 次否决，靠的是实验库、约束空间和线上护栏——这些全是人积累下来的判据。所以真正的护城河不是模型，是那套判据。</aside>
+</section>
+
+<!-- 14 大事 -->
+<section class="s">
+  <div class="k">04 / 这个月</div>
+  <h2>同期事件：八条新闻的共同结构</h2>
+  <div class="bd">
+    <div class="two" style="gap:34px;align-items:start">
+      <div>
+        <div class="rowl" style="border-top:none;grid-template-columns:58px 1fr;padding:11px 0"><b style="font-family:Georgia;font-size:14.5px;color:var(--muted)">11.02</b><span style="font-size:15.5px"><b style="color:var(--accent)">MIT：让大模型直接改权重。</b>只动 0.016% 参数，Qwen3.5-0.8B 的 MATH-500 从 7.9% 到 48.1%，指令遵循翻三倍。</span></div>
+        <div class="rowl" style="grid-template-columns:58px 1fr;padding:15px 0"><b style="font-family:Georgia;font-size:14.5px;color:var(--muted)">11.05</b><span style="font-size:15.5px"><b style="color:var(--accent)">一周内补上两篇。</b>先是 IWIBench：打补丁不能破坏其他行为；再是「权重错误折叠」：讲附带损伤。</span></div>
+        <div class="rowl" style="grid-template-columns:58px 1fr;padding:15px 0"><b style="font-family:Georgia;font-size:14.5px;color:var(--muted)">11.11</b><span style="font-size:15.5px"><b style="color:var(--accent)">腾讯 28 周年。</b>马化腾「浪已经杀过来了」，陆战变海战，一半守、一半攻，组织扁平化。</span></div>
+        <div class="rowl" style="grid-template-columns:58px 1fr;padding:15px 0"><b style="font-family:Georgia;font-size:14.5px;color:var(--muted)">11.12</b><span style="font-size:15.5px"><b style="color:var(--accent)">黄仁勋辞任英伟达 CEO。</b>CFO 代任，股价七连跌、累计近三成。</span></div>
+      </div>
+      <div>
+        <div class="rowl" style="border-top:none;grid-template-columns:58px 1fr;padding:11px 0"><b style="font-family:Georgia;font-size:14.5px;color:var(--muted)">11.17</b><span style="font-size:15.5px"><b style="color:var(--accent)">APEC 深圳。</b>雷军：投入极大、落地场景有限、商业闭环不充分——下半场在物理世界。</span></div>
+        <div class="rowl" style="grid-template-columns:58px 1fr;padding:15px 0"><b style="font-family:Georgia;font-size:14.5px;color:var(--muted)">11.20</b><span style="font-size:15.5px"><b style="color:var(--accent)">黎曼猜想被「证明」。</b>Alpöge 与 Claude 交出 1740 万行 Lean，两日后社区确认形式正确。</span></div>
+        <div class="rowl" style="grid-template-columns:58px 1fr;padding:15px 0"><b style="font-family:Georgia;font-size:14.5px;color:var(--muted)">11.23</b><span style="font-size:15.5px"><b style="color:var(--accent)">黄仁勋复职。</b>单日 +31.48%，市值回补约 9520 亿美元；Q3 营收 1158 亿、同比 +103%。</span></div>
+        <div class="rowl" style="grid-template-columns:58px 1fr;padding:15px 0"><b style="font-family:Georgia;font-size:14.5px;color:var(--muted)">11 月</b><span style="font-size:15.5px"><b style="color:var(--accent)">Looped Transformer 密集出现。</b>同等损失下最高省 18% 训练算力；循环中间一半的层两次最划算。</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="take">八条事件看似彼此独立，其背后存在共同的结构。</p>
+  <aside>这页信息密度高，别逐条念。挑两条讲：黎曼那条讲「AI 做出人类读不懂的证明」，黄仁勋那条讲「一个人的去留能蒸发两万亿美元市值」。剩下让大家自己看，然后马上进下一页——重点是它们的共同结构。数据口径：黎曼来自公开报道，黄仁勋来自英伟达公告与财报，权重编程来自 arXiv 预印本。</aside>
+</section>
+
+<!-- 15 我的理解 -->
+<section class="s">
+  <div class="k">04 / 我的判断</div>
+  <h2>归纳：四条判断</h2>
+  <div class="bd">
+    <div class="rowl" style="border-top:none;grid-template-columns:38px 1fr;padding:12px 0">
+      <b style="font:700 26px/1 Georgia;color:var(--amber)">1</b>
+      <div><h3 style="margin-bottom:5px">瓶颈正从「生成」挪到「验收」</h3>
+      <p class="tagline">黎曼靠 Lean 当裁判，权重编程靠 IWIBench 查附带损伤，AgentX 靠线上 A/B，Harness² 靠自动对照。四个领域、四套尺子，动作是同一个：<b>先把尺子造出来</b>。</p></div>
+    </div>
+    <div class="rowl" style="grid-template-columns:38px 1fr;padding:12px 0">
+      <b style="font:700 26px/1 Georgia;color:var(--amber)">2</b>
+      <div><h3 style="margin-bottom:5px">组织在加大「生成」，但没同步加大「验收」</h3>
+      <p class="tagline">腾讯把一半人从「守住」挪到「探索」，本质是把资源投向生成侧。可如果验收能力没变强，探索只会变成更多失败的 run——这正是 AgentX 花大力气做 Evaluation 的原因。</p></div>
+    </div>
+    <div class="rowl" style="grid-template-columns:38px 1fr;padding:12px 0">
+      <b style="font:700 26px/1 Georgia;color:var(--amber)">3</b>
+      <div><h3 style="margin-bottom:5px">人往后退了一层：从「做题」退到「出题 + 定标准」</h3>
+      <p class="tagline">谁定义「什么叫变强」，谁决定它往哪长。这条在论文里写得很直白：裁判本身也在被优化——所以定标准这件事，是目前最难被替代的部分。</p></div>
+    </div>
+    <div class="rowl" style="grid-template-columns:38px 1fr;padding:12px 0">
+      <b style="font:700 26px/1 Georgia;color:var(--amber)">4</b>
+      <div><h3 style="margin-bottom:5px">判据的原料是数据：高质量数据的构造能力同样稀缺</h3>
+      <p class="tagline">生成变便宜之后，卡住验收的是「拿什么题去考」。标注口径、难例、负样本、场景覆盖度，都得从真实业务过程里整理出来。企业目前最缺的往往不是模型，而是那份能同时用于评测和训练的高质量数据集。</p></div>
+    </div>
+  </div>
+  <p class="take">真正稀缺的资源有两项：可信的判据，以及支撑判据的高质量数据。</p>
+  <aside>这页是我自己的观点，可以讲得直接一些。第一点最好用一句反问收尾：为什么这些团队都在做评测？不是因为他们喜欢打分，而是因为不打分就分不清「运气」和「能力」。第二点要克制，别变成对某家公司的评价，讲的是结构：生成侧扩容快，验收侧扩容慢，这是所有组织都会遇到的错配。第四点可以接一句身边例子：同一个模型，换一套自己整理的评测题，排名就会变——数据的质量直接决定结论的可信度。</aside>
+</section>
+
+<!-- 16 落地 -->
+<section class="s">
+  <div class="k">04 / 下一步</div>
+  <h2>产业落地：从能力演示到单位经济</h2>
+  <div class="bd">
+    <p class="lead" style="font-size:19px;line-height:1.6;max-width:1120px;margin-bottom:22px">先说一个不太好听的现状：<b style="color:var(--amber)">能力演示的增长，远快于收入。</b>真正靠 AI 业务实现稳定盈利的企业仍是少数，多数项目停在试点与内部提效，走不到对外收费。</p>
+    <div class="two" style="gap:32px;align-items:start">
+      <div>
+        <h3 style="color:var(--accent);margin-bottom:10px">三个前提，缺一个就别上</h3>
+        <div class="rowl" style="border-top:none;grid-template-columns:96px 1fr"><b>可验收</b><span>错了，我能不能立刻知道？说不清验收标准的需求，先别做。</span></div>
+        <div class="rowl" style="grid-template-columns:96px 1fr"><b>可回滚</b><span>错了，能不能一分钟退回去？退不回去的，等于把公司押上去。</span></div>
+        <div class="rowl" style="grid-template-columns:96px 1fr"><b>有人兜底</b><span>错了，谁签字、谁加班、谁跟客户解释？没有名字，就没有责任。</span></div>
+      </div>
+      <div class="card" style="border-top-color:var(--amber);padding:20px 22px">
+        <h3 style="margin-bottom:10px">一张要算的账</h3>
+        <div class="rowl" style="border-top:none;padding:8px 0;grid-template-columns:1fr auto"><span style="font-size:16px">一次任务省下多少人工</span><b style="font-family:Georgia">＋</b></div>
+        <div class="rowl" style="padding:8px 0;grid-template-columns:1fr auto"><span style="font-size:16px">错一次的赔付与返工</span><b style="font-family:Georgia;color:var(--amber)">−</b></div>
+        <div class="rowl" style="padding:8px 0;grid-template-columns:1fr auto"><span style="font-size:16px">维护它的人和评测集</span><b style="font-family:Georgia;color:var(--amber)">−</b></div>
+        <div class="rowl" style="padding:8px 0;grid-template-columns:1fr auto;border-bottom:none"><span style="font-size:16px">算完还是正的，才叫落地</span><b style="font-family:Georgia">＝</b></div>
+      </div>
+    </div>
+    <p class="tagline" style="margin-top:22px">所以先落地的，一定是<b>「错了也不至于出事」</b>的场景：代码补全、客服工单、报表核对、质检、巡检。而不是「错一次上新闻」的场景。</p>
+  </div>
+  <p class="take">竞争的下半场转向物理世界：那里的反馈真实，代价同样真实。</p>
+  <aside>这页要把话题从论文拉回到现实。嘉宾讲「AI 落地」，我补的是「落地要算账」。特别提醒第三项成本：维护它的人和评测集。很多项目死在没人维护评测集——上线三个月后没人知道它到底还行不行。这部分成本最容易被漏掉，也最容易致命。</aside>
+</section>
+
+<!-- 17 情感需求 -->
+<section class="s">
+  <div class="k">04 / 下一步 · 需求侧</div>
+  <h2>情感陪伴：被低估的真实需求</h2>
+  <div class="bd">
+    <div class="two wide" style="gap:30px;align-items:start">
+      <div>
+        <h3 style="color:var(--accent);margin-bottom:8px">三个已经出现的场景</h3>
+        <div class="rowl" style="border-top:none;grid-template-columns:96px 1fr"><b>具身智能</b><span>小鹏等厂商重投人形机器人，目的显然不止于行走、握手与舞台表演。陪伴，是更根本的驱动力。</span></div>
+        <div class="rowl" style="grid-template-columns:96px 1fr"><b>日常对话</b><span>DeepSeek「大肥鱼」一类插件：记住聊过的日常细节，在恰当时刻提起；按用户性格调整风格，爱玩梗的就幽默一点。两个设计细节，目标都是「像个活人」。</span></div>
+        <div class="rowl" style="grid-template-columns:96px 1fr"><b>逝者重现</b><span>长辈故去之后，在某个重要日子仍希望他在场：音容笑貌、说话节奏、你们相处的细节。这类需求已经从科幻片走进产品讨论。</span></div>
+      </div>
+      <div>
+        <div class="quote">
+          <p><b style="color:var(--amber)">AI 没有情感，人有情感。</b></p>
+          <p style="margin-top:8px">电影里的角色与剧情，我们都知道是演的、是假的；但我们依然认可演员的努力，认可剧情的成立。情感可以被表演出来——只要足够真，人类就会像接受电影一样，接受一份来自 AI 的陪伴。</p>
+        </div>
+        <p class="tagline" style="margin-top:15px;font-size:15px">疲惫一天、遭遇不顺、觉得无人可诉的时候，一个会开玩笑的、或者一个善解人意的「灵宠」，起的是心理疏解的作用。这不是效率需求，是情绪需求——而它比效率更难被替代。</p>
+      </div>
+    </div>
+  </div>
+  <p class="take">AI 不必拥有真实情感；只要表达足够真切，人类历来愿意为「演得真」买单。</p>
+  <aside>这一页是我对「下一步」的另一半判断：效率侧的落地要算账，情感侧的需求则不需要算得那么清，因为它卖的是感受。三个例子按「身体—日常—记忆」递进：人形机器人解决在场，对话产品解决陪伴，逝者重现解决告别。讲的时候可以慢一点，最后落到那句电影类比——它同时回答了「AI 没有情感会不会是硬伤」这个常见质疑。也要提醒一句：情感场景的验收标准比正确性更难造（主观、长周期、个体差异大），这恰好又回到前面那条主线——判据和数据，才是真正稀缺的东西。</aside>
+</section>
+
+<!-- 18 就业 -->
+<section class="s">
+  <div class="k">05 / 就业</div>
+  <h2>就业市场：总量收缩与结构分化</h2>
+  <div class="bd">
+    <div class="four" style="gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0">
+      <div class="stat sm"><b>1270 万+</b><span>2027 届毕业生规模<br>（含往届与海归更高）</span></div>
+      <div class="stat sm"><b>+47% / −42%</b><span>新发校招 AI 岗增速<br>/ 传统通用岗收缩</span></div>
+      <div class="stat sm"><b>3 倍</b><span>同属「AI 岗」的月薪中位差<br>27,329 vs 8,977</span></div>
+      <div class="stat sm"><b>62.4%</b><span>企业 AI 专项校招<br>招人不超过 5 人</span></div>
+    </div>
+    <div class="two" style="margin-top:20px;gap:34px;align-items:stretch">
+      <div>
+        <h3 style="color:var(--accent);margin-bottom:8px">企业现在先看什么（2027 届调研）</h3>
+        <table>
+          <tr><td>数学与统计基础</td><td style="text-align:right;width:74px"><b>58.9%</b></td></tr>
+          <tr><td>机器学习 / 深度学习理论</td><td style="text-align:right"><b>46.5%</b></td></tr>
+          <tr><td>大模型等前沿技术应用</td><td style="text-align:right"><b>39.3%</b></td></tr>
+          <tr><td>编程与工程实现</td><td style="text-align:right"><b>32.6%</b></td></tr>
+          <tr><td>名校硕士 / 博士</td><td style="text-align:right;color:var(--muted)">23.5%</td></tr>
+        </table>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <h3 style="color:var(--amber);margin-bottom:8px">三个求职趋势</h3>
+        <p class="tagline" style="margin-bottom:8px">① 学历权重排在能力之后，但「能力」需要证据，而非自称。</p>
+        <p class="tagline" style="margin-bottom:8px">② 实习转正成为主通道：百度、字节、腾讯的 AI 岗转正率均超 50%，统招名额被挤压。</p>
+        <p class="tagline">③ 岗位数量在增，招聘名额未同步增加：六成企业单个 AI 岗招人不超过 5 名。</p>
+        <p class="src" style="margin-top:auto"><b>数据来源</b>　毕业生规模：教育部口径与 2027 届公开预测；岗位增速与结构：脉脉高聘《AI 人才洞察》；薪酬中位与能力项权重：前程无忧《2027 届校招 AI 人才市场洞察》；转正比例：百度、字节、腾讯校招公告与公开报道。各家口径不同，此处只取方向一致的结论。</p>
+      </div>
+    </div>
+  <p class="take">招聘门槛已从工具使用能力，转向效果验证能力。</p>
+  <aside>数据来源要说清楚，别让人以为是编的：毕业生规模与学历结构按教育部口径与公开预测；岗位增速、AI 岗招聘结构来自脉脉高聘《AI 人才洞察》；27,329 与 8,977 的薪酬中位、以及 58.9% 这类能力项权重，来自前程无忧《2027 届校招 AI 人才市场洞察》；实习转正超过 50% 来自百度、字节、腾讯的校招公告与媒体报道。如果被追问样本量，坦诚说明这是招聘平台的样本口径，不是全量统计——这句话反而更可信。这一页只为下一句做铺垫：既然要求是「能证明有效」，那证明有效的能力是哪几种——就是后面四页。</aside>
+</section>
+
+<!-- 19 策略1 -->
+<section class="s">
+  <div class="k">05 / 我们需要具备的核心竞争力 ①</div>
+  <h2>最基础的计算机技术</h2>
+  <div class="bd">
+    <p class="lead" style="font-size:19px;line-height:1.6;max-width:1120px;margin-bottom:24px">面试里最容易被问穿的，往往不是模型结构，而是「一次请求为什么慢」。下面四个方向，把原因切成互不重叠的四类。</p>
+    <div class="two" style="gap:18px">
+      <div class="card" style="padding:21px 22px 19px"><h3>算法：是不是多做了工作？</h3><p>数组、链表、哈希、树、堆、图，各自解决什么问题、什么场景会退化。最直接的练法就是 LeetCode，但要求讲清复杂度和退化条件。</p><p style="color:var(--accent);font-weight:700;font-size:14.5px;margin-top:8px">验收：同一功能两种写法，说清慢在哪一步</p></div>
+      <div class="card" style="padding:21px 22px 19px"><h3>组成：在算，还是在等数据？</h3><p>缓存为什么快、显存为什么存在、一次矩阵乘的瓶颈到底在算力还是带宽。理解了这一层，才知道为什么有的模型「参数少反而慢」。</p><p style="color:var(--accent);font-weight:700;font-size:14.5px;margin-top:8px">验收：能画出数据从哪搬到哪，并测一次搬运耗时</p></div>
+      <div class="card" style="padding:21px 22px 19px"><h3>网络：时间耗在哪一跳？</h3><p>一条消息出门之后，DNS、建连、TLS、首字节、传输，各自占多少。协议存在的意义就是「让两边对同一件事有同样的期待」。</p><p style="color:var(--accent);font-weight:700;font-size:14.5px;margin-top:8px">验收：跟一条 HTTPS，分段计时</p></div>
+      <div class="card" style="padding:21px 22px 19px"><h3>编译：这行代码怎么变成指令？</h3><p>词法、语法、语义、优化、生成。C++ 编译成机器码，Python 编译成字节码再由解释器执行——「解释型语言」不是不编译。</p><p style="color:var(--accent);font-weight:700;font-size:14.5px;margin-top:8px">验收：对照两种语言的中间产物</p></div>
+    </div>
+  </div>
+  <p class="take">基础不牢的代价不是考试失利，而是对自身理解程度的误判。</p>
+  <aside>这四门课不是复习清单，是四个「排查方向」。我的建议是不要按课本顺序学，而是拿一个真实故障去反查：比如模型推理为什么慢、为什么 OOM、为什么第一条请求特别慢。带着故障去读，比顺着目录读有效十倍。最后那句「假懂」是我自己的体会：靠记忆背下来的解释，一问边界条件就露馅。</aside>
+</section>
+
+<!-- 20 策略2 -->
+<section class="s">
+  <div class="k">05 / 我们需要具备的核心竞争力 ②</div>
+  <h2>最基础的人工智能技术</h2>
+  <div class="bd">
+    <div class="two narrow" style="gap:26px;align-items:start">
+      <div>
+        <h3 style="color:var(--accent);margin-bottom:6px">先看结构：从一层到多层</h3>
+        <svg viewBox="0 0 470 132" style="width:100%;height:auto;max-height:140px" aria-label="左侧单层感知机，右侧带隐藏层的多层感知机">
+          <g stroke="#9fb8ab" stroke-width="1.4">
+            <path d="M34 34L126 62M34 74L126 62"/>
+          </g>
+          <g stroke="#9fb8ab" stroke-width="1.4">
+            <path d="M256 34L330 22M256 34L330 56M256 34L330 90"/>
+            <path d="M256 94L330 22M256 94L330 56M256 94L330 90"/>
+            <path d="M330 22L414 58M330 56L414 58M330 90L414 58"/>
+          </g>
+          <g fill="#17635c">
+            <circle cx="34" cy="34" r="8"/><circle cx="34" cy="74" r="8"/><circle cx="126" cy="62" r="11"/>
+            <circle cx="256" cy="34" r="8"/><circle cx="256" cy="94" r="8"/>
+            <circle cx="330" cy="22" r="8"/><circle cx="330" cy="56" r="8"/><circle cx="330" cy="90" r="8"/>
+            <circle cx="414" cy="58" r="11"/>
+          </g>
+          <g fill="#c2683a" font-size="18" font-family="Georgia,serif"><text x="176" y="68" text-anchor="middle">&#8594;</text></g>
+          <g font-size="12.5" fill="#5b6763" font-family="Microsoft YaHei">
+            <text x="80" y="118" text-anchor="middle">感知机：一层，一条直线</text>
+            <text x="335" y="118" text-anchor="middle">加隐藏层与非线性 = MLP</text>
+          </g>
+        </svg>
+        <p class="tagline" style="font-size:15px;margin-top:4px">多层感知机本身就是神经网络，不是两个东西。真正变的是：能不能画出非线性的边界。</p>
+        <p class="tagline" style="font-size:15px;margin-top:10px">机器学习早期那批算法值得知道：<b>决策树</b>按条件逐层切分，<b>SVM</b> 找最大间隔的边界。它们的共同点是——边界是人设计的；神经网络把边界交给梯度。</p>
+      </div>
+      <div>
+        <h3 style="color:var(--amber);margin-bottom:6px">再看演进：每个方案都在补上一个的洞</h3>
+        <table>
+          <tr><th style="width:96px">方案</th><th>解决了什么</th><th>卡在哪</th></tr>
+          <tr><td><b>N-gram</b></td><td>数局部共现，词与词的联系</td><td>组合爆炸，没见过的组合就失效</td></tr>
+          <tr><td><b>词向量</b></td><td>把词映射到空间，相似的词靠近</td><td>静态表征，一个词只有一个意思</td></tr>
+          <tr><td><b>前馈网络</b></td><td>自动学词与词之间的关系</td><td>窗口固定，超出的部分看不见</td></tr>
+          <tr><td><b>RNN / LSTM</b></td><td>状态逐步传递，能记更长的依赖</td><td>顺序计算，无法大规模并行</td></tr>
+          <tr><td><b>Transformer</b></td><td>注意力让任意位置直连，训练可并行</td><td>生成仍需逐字解码，序列越长越慢</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="take">每一次结构演进，都是对前一结构具体缺陷的回应。</p>
+  <aside>这一页不要讲公式，讲「为什么」。N-gram 的问题是没见过的组合就断了；词向量解决了相似性但没解决多义；前馈网络能学关系但看不见远处；RNN 能看远处但不能并行；Transformer 能并行但生成还是一步一步来。讲完这一圈，大家对「架构」的理解会从「背名字」变成「看它补哪个洞」。</aside>
+</section>
+
+<!-- 21 链路泳道 -->
+<section class="s">
+  <div class="k">05 / 我们需要具备的核心竞争力 ③</div>
+  <h2>一条消息的九个环节与故障定位</h2>
+  <div class="bd">
+    <div style="width:100%;max-width:1120px;margin:0 auto">
+      <svg viewBox="0 0 1150 415" style="width:100%;height:auto;display:block" aria-label="一条消息在客户端、网关、编排层、队列、模型、工具之间的泳道流转图">
+        <defs>
+          <marker id="sw" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8d85"/></marker>
+          <marker id="swa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5673f"/></marker>
+        </defs>
+
+        <g fill="#f2eee4">
+          <rect x="0" y="72" width="1150" height="64"/>
+          <rect x="0" y="204" width="1150" height="64"/>
+          <rect x="0" y="336" width="1150" height="64"/>
+        </g>
+        <g stroke="#e2dccb" stroke-width="1">
+          <path d="M0 70H1150M0 136H1150M0 202H1150M0 268H1150M0 334H1150M0 400H1150"/>
+        </g>
+        <path d="M100 6V400" stroke="#dcd5c3" stroke-width="1"/>
+        <g font-family="Microsoft YaHei" font-size="12.5" font-weight="700" fill="#46534f">
+          <text x="12" y="42">客户端</text>
+          <text x="12" y="108">网关</text>
+          <text x="12" y="174">编排层</text>
+          <text x="12" y="240">队列 · lane</text>
+          <text x="12" y="306">模型</text>
+          <text x="12" y="372">工具</text>
+        </g>
+
+        <g font-family="Microsoft YaHei">
+          <rect x="120" y="18" width="154" height="40" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="197" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16211f">① 客户端发起</text>
+          <text x="197" y="51" text-anchor="middle" font-size="10.5" fill="#5b6763">req:agent ×3</text>
+
+          <rect x="304" y="84" width="176" height="40" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="392" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16211f">② 校验 · 幂等去重</text>
+          <text x="392" y="117" text-anchor="middle" font-size="10.5" fill="#5b6763">③ 推导 sessionKey 路由</text>
+
+          <rect x="510" y="150" width="176" height="40" rx="3" fill="#e3e9e0" stroke="#aebfb2"/>
+          <text x="598" y="168" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16211f">④ runReplyAgent</text>
+          <text x="598" y="183" text-anchor="middle" font-size="10.5" fill="#5b6763">有 run → ⑤，否则 ⑥</text>
+
+          <rect x="510" y="216" width="176" height="40" rx="3" fill="#f6e7da" stroke="#d9a67f"/>
+          <text x="598" y="234" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8a4520">⑤ collect 进队列</text>
+          <text x="598" y="249" text-anchor="middle" font-size="10.5" fill="#9a6240">②③ 攒 1s，最多 20 条</text>
+
+          <rect x="724" y="150" width="176" height="40" rx="3" fill="#e3e9e0" stroke="#aebfb2"/>
+          <text x="812" y="168" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16211f">⑥ attempt 组装</text>
+          <text x="812" y="183" text-anchor="middle" font-size="10.5" fill="#5b6763">session · skills · 工具</text>
+
+          <rect x="724" y="282" width="176" height="40" rx="3" fill="#17635c"/>
+          <text x="812" y="300" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">⑦ 模型调用 #1</text>
+          <text x="812" y="315" text-anchor="middle" font-size="10.5" fill="#bcd9cc">返回 toolCall</text>
+
+          <rect x="724" y="348" width="176" height="40" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="812" y="366" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16211f">⑧ 工具执行</text>
+          <text x="812" y="381" text-anchor="middle" font-size="10.5" fill="#5b6763">exec · 审计打点</text>
+
+          <rect x="938" y="282" width="176" height="40" rx="3" fill="#17635c"/>
+          <text x="1026" y="300" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">⑨ 模型调用 #2</text>
+          <text x="1026" y="315" text-anchor="middle" font-size="10.5" fill="#bcd9cc">end_turn 收尾</text>
+
+          <rect x="938" y="150" width="176" height="40" rx="3" fill="#e3e9e0" stroke="#aebfb2"/>
+          <text x="1026" y="168" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16211f">落盘 · 回包</text>
+          <text x="1026" y="183" text-anchor="middle" font-size="10.5" fill="#5b6763">append → res:agent</text>
+
+          <rect x="938" y="18" width="176" height="40" rx="3" fill="#12302e"/>
+          <text x="1026" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">用户收到回复</text>
+          <text x="1026" y="51" text-anchor="middle" font-size="10.5" fill="#9ec2b3">实测 26 秒</text>
+        </g>
+
+        <g stroke="#7d8d85" stroke-width="1.6" fill="none" marker-end="url(#sw)">
+          <path d="M274 38H286V104H300"/>
+          <path d="M480 104H494V170H506"/>
+          <path d="M686 170H720"/>
+          <path d="M812 190V278"/>
+          <path d="M812 322V344"/>
+          <path d="M900 368H918V302H934"/>
+        </g>
+        <g stroke="#b5673f" stroke-width="1.6" fill="none" marker-end="url(#swa)">
+          <path d="M598 190V212"/>
+        </g>
+        <g stroke="#17635c" stroke-width="1.6" fill="none" marker-end="url(#sw)">
+          <path d="M1026 282V206"/>
+          <path d="M1086 150V62"/>
+        </g>
+
+        <g font-family="Microsoft YaHei" font-size="10.5" fill="#5b6763">
+          <text x="1036" y="248">生成完成</text>
+        </g>
+      </svg>
+    </div>
+    <p class="cap">实测：3 条消息并发，26 秒完成。两次模型调用合计 8.9 秒，工具与网关不到 1 秒，其余 17 秒是客户端冷启动；②③ 在本轮结束后合并成 1 条 prompt，只多触发一次模型调用。</p>
+  </div>
+  <p class="take">排障应从全链路串联开始：定位最后一个成功节点，再检视其后的处理环节。</p>
+  <aside>这是我自己做的一个实验，把一条消息拆成九个环节，每站都对应到具体源码行。为什么讲这个？因为它是最快建立「系统感」的办法——读一百页文档不如跟一次真实请求。现场可以抛判断：如果工具已经返回、回复也生成了，用户却没看到，问题在投递，不在模型——别一上来就换模型。反过来，如果网关日志里根本没有这条请求，那就往客户端查。泳道图的好处就在这：先确定卡在哪条泳道，再往下钻。</aside>
+</section>
+
+<!-- 22 策略4 -->
+<section class="s">
+  <div class="k">05 / 我们需要具备的核心竞争力 ④</div>
+  <h2>智能体的构成：记忆、技能与验证</h2>
+  <div class="bd">
+    <div class="two" style="gap:30px;align-items:start">
+      <div>
+        <h3 style="color:var(--accent);margin-bottom:6px">一个智能体由这几块拼起来</h3>
+        <table>
+          <tr><th style="width:78px">部件</th><th>作用</th></tr>
+          <tr><td><b>编排器</b></td><td>决定这一轮看什么、调哪个工具、什么时候停</td></tr>
+          <tr><td><b>上下文</b></td><td>把历史、记忆、技能装进有限的窗口</td></tr>
+          <tr><td><b>工具</b></td><td>与外部世界打交道的唯一通道，也是权限边界</td></tr>
+          <tr><td><b>记忆</b></td><td>解决「能不能找回」</td></tr>
+          <tr><td><b>技能</b></td><td>解决「下次怎么做」</td></tr>
+          <tr><td><b>队列</b></td><td>决定并发、合并、插话与超时</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3 style="color:var(--amber);margin-bottom:6px">以 OpenClaw 为例，三个容易搞混的点</h3>
+        <p class="tagline" style="margin-bottom:9px"><b>sessionKey 是路由键，sessionId 是文件键。</b>前者决定进哪个会话，后者决定写哪个文件。</p>
+        <p class="tagline" style="margin-bottom:9px"><b>collect 模式是「攒一起说」。</b>已有任务在跑时，新消息进队列，攒成一段合成 prompt，模型只被叫醒一次。</p>
+        <p class="tagline"><b>记忆不是「存下来就算数」。</b>存下来 ≠ 能检索到 ≠ 用对——中间隔着一道验证。</p>
+        <svg viewBox="0 0 520 182" style="width:100%;max-width:500px;height:auto;display:block;margin-top:10px" aria-label="记忆到技能再到验证的流转：验证决定保留或丢弃">
+          <defs>
+            <marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17635c"/></marker>
+            <marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5673f"/></marker>
+          </defs>
+          <rect x="4" y="52" width="104" height="68" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="56" y="82" text-anchor="middle" font-family="Microsoft YaHei" font-size="14.5" font-weight="700" fill="#16211f">记忆</text>
+          <text x="56" y="103" text-anchor="middle" font-family="Microsoft YaHei" font-size="10.5" fill="#5b6763">能不能找回</text>
+          <rect x="136" y="52" width="104" height="68" rx="3" fill="#efebe0" stroke="#c9c2b0"/>
+          <text x="188" y="82" text-anchor="middle" font-family="Microsoft YaHei" font-size="14.5" font-weight="700" fill="#16211f">技能</text>
+          <text x="188" y="103" text-anchor="middle" font-family="Microsoft YaHei" font-size="10.5" fill="#5b6763">下次怎么做</text>
+          <rect x="268" y="52" width="104" height="68" rx="3" fill="#17635c"/>
+          <text x="320" y="82" text-anchor="middle" font-family="Microsoft YaHei" font-size="14.5" font-weight="700" fill="#ffffff">验证</text>
+          <text x="320" y="103" text-anchor="middle" font-family="Microsoft YaHei" font-size="10.5" fill="#bcd9cc">值不值得留</text>
+          <g stroke="#17635c" stroke-width="1.5" fill="none" marker-end="url(#m1)">
+            <path d="M110 86H132"/><path d="M242 86H264"/>
+          </g>
+          <path d="M374 86H390V34H398" stroke="#17635c" stroke-width="1.4" fill="none" marker-end="url(#m1)"/>
+          <path d="M374 86H390V138H398" stroke="#b5673f" stroke-width="1.4" fill="none" marker-end="url(#m2)"/>
+          <text x="412" y="34" font-family="Microsoft YaHei" font-size="12" font-weight="700" fill="#17635c">保留</text>
+          <text x="412" y="50" font-family="Microsoft YaHei" font-size="10" fill="#7d8781">成为下一轮经验</text>
+          <text x="412" y="138" font-family="Microsoft YaHei" font-size="12" font-weight="700" fill="#b5673f">丢弃</text>
+          <text x="412" y="154" font-family="Microsoft YaHei" font-size="10" fill="#7d8781">记为负样本</text>
+          <text x="4" y="176" font-family="Microsoft YaHei" font-size="10.5" fill="#8b958f">前两步都只产生候选，验证是唯一决定去留的环节。</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <p class="take">记忆决定经验能否被检索，技能决定经验能否被复用，验证决定经验是否值得保留。</p>
+  <aside>这页是全场的收口：前面讲的「自进化」，落到工程上就是三件事的配合——记忆、技能、验证。右下角那张小图是这条主线的缩略版：前两步只产生候选，验证才是闸门。很多团队做了很漂亮的记忆模块，但没有验证，于是一堆过时的经验被反复检索出来用。回到第一页那个问题：昨天被纠正、今天又犯，就是典型的「记住了答案，没学到方法」。最后留一个问题给大家：如果要给这套系统定一条验收标准，你会怎么写？</aside>
+</section>
+
+<!-- 23 尾页 -->
+<section class="s dark">
+  <div class="k">讨论 / 谢谢</div>
+  <h2 style="font-size:44px;line-height:1.36;margin-top:26px;max-width:760px">如何为一套智能体系统<br>建立可信的验收标准</h2>
+  <div class="bd">
+    <div style="display:grid;grid-template-columns:1fr 430px;gap:44px;align-items:stretch">
+      <div style="display:flex;flex-direction:column">
+        <p class="lead" style="color:#b9cfc4;font-size:19px;line-height:1.7;max-width:560px">三个环节各自回答一个问题：能不能找回、下次怎么做、值不值得留。决定系统是否真的变强的，是最后一道闸门。</p>
+        <p style="margin-top:auto;margin-bottom:10px;font-size:13px;line-height:1.9;color:#7fa094;letter-spacing:.02em">GitHub · github.com/fish-wc/ai-learning-blog<br>小红书 / B 站 / 公众号 / 掘金 / CSDN（筹备中，可私下交流）</p>
+      </div>
+      <figure style="width:100%">
+        <svg viewBox="0 0 420 420" style="width:100%;max-width:400px;height:auto;display:block;margin:0 auto" aria-label="执行、验证、保留构成的闭环刻度盘">
+          <defs><marker id="end1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6fa88f"/></marker></defs>
+          <circle cx="210" cy="210" r="168" fill="none" stroke="#2f4a44" stroke-width="1"/>
+          <path d="M360.0 210.0L378.0 210.0" stroke="#4d7269" stroke-width="1.4"/><path d="M366.6 237.6L375.4 239.2" stroke="#4d7269" stroke-width="1"/><path d="M359.4 264.4L367.9 267.5" stroke="#4d7269" stroke-width="1"/><path d="M347.7 289.5L355.5 294.0" stroke="#4d7269" stroke-width="1"/><path d="M331.8 312.2L338.7 318.0" stroke="#4d7269" stroke-width="1"/><path d="M312.2 331.8L318.0 338.7" stroke="#4d7269" stroke-width="1"/><path d="M289.5 347.7L294.0 355.5" stroke="#4d7269" stroke-width="1"/><path d="M264.4 359.4L267.5 367.9" stroke="#4d7269" stroke-width="1"/><path d="M237.6 366.6L239.2 375.4" stroke="#4d7269" stroke-width="1"/><path d="M210.0 360.0L210.0 378.0" stroke="#4d7269" stroke-width="1.4"/><path d="M182.4 366.6L180.8 375.4" stroke="#4d7269" stroke-width="1"/><path d="M155.6 359.4L152.5 367.9" stroke="#4d7269" stroke-width="1"/><path d="M130.5 347.7L126.0 355.5" stroke="#4d7269" stroke-width="1"/><path d="M107.8 331.8L102.0 338.7" stroke="#4d7269" stroke-width="1"/><path d="M88.2 312.2L81.3 318.0" stroke="#4d7269" stroke-width="1"/><path d="M72.3 289.5L64.5 294.0" stroke="#4d7269" stroke-width="1"/><path d="M60.6 264.4L52.1 267.5" stroke="#4d7269" stroke-width="1"/><path d="M53.4 237.6L44.6 239.2" stroke="#4d7269" stroke-width="1"/><path d="M60.0 210.0L42.0 210.0" stroke="#4d7269" stroke-width="1.4"/><path d="M53.4 182.4L44.6 180.8" stroke="#4d7269" stroke-width="1"/><path d="M60.6 155.6L52.1 152.5" stroke="#4d7269" stroke-width="1"/><path d="M72.3 130.5L64.5 126.0" stroke="#4d7269" stroke-width="1"/><path d="M88.2 107.8L81.3 102.0" stroke="#4d7269" stroke-width="1"/><path d="M107.8 88.2L102.0 81.3" stroke="#4d7269" stroke-width="1"/><path d="M130.5 72.3L126.0 64.5" stroke="#4d7269" stroke-width="1"/><path d="M155.6 60.6L152.5 52.1" stroke="#4d7269" stroke-width="1"/><path d="M182.4 53.4L180.8 44.6" stroke="#4d7269" stroke-width="1"/><path d="M210.0 60.0L210.0 42.0" stroke="#4d7269" stroke-width="1.4"/><path d="M237.6 53.4L239.2 44.6" stroke="#4d7269" stroke-width="1"/><path d="M264.4 60.6L267.5 52.1" stroke="#4d7269" stroke-width="1"/><path d="M289.5 72.3L294.0 64.5" stroke="#4d7269" stroke-width="1"/><path d="M312.2 88.2L318.0 81.3" stroke="#4d7269" stroke-width="1"/><path d="M331.8 107.8L338.7 102.0" stroke="#4d7269" stroke-width="1"/><path d="M347.7 130.5L355.5 126.0" stroke="#4d7269" stroke-width="1"/><path d="M359.4 155.6L367.9 152.5" stroke="#4d7269" stroke-width="1"/><path d="M366.6 182.4L375.4 180.8" stroke="#4d7269" stroke-width="1"/>
+          <circle cx="210" cy="210" r="108" fill="none" stroke="#3d5a52" stroke-width="1.2" stroke-dasharray="2 8"/>
+          <path d="M257.2 80.3A138 138 0 0 1 345.9 234.0" fill="none" stroke="#6fa88f" stroke-width="1.6" marker-end="url(#end1)"/><path d="M298.7 315.7A138 138 0 0 1 121.3 315.7" fill="none" stroke="#6fa88f" stroke-width="1.6" marker-end="url(#end1)"/><path d="M74.1 234.0A138 138 0 0 1 162.8 80.3" fill="none" stroke="#6fa88f" stroke-width="1.6" marker-end="url(#end1)"/>
+          <circle cx="210.0" cy="72.0" r="6" fill="#e0a06b"/><circle cx="329.5" cy="279.0" r="6" fill="#e0a06b"/><circle cx="90.5" cy="279.0" r="6" fill="#e0a06b"/>
+          <text x="210.0" y="22.0" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="700" fill="#cfe0d6">执行</text>
+          <text x="374.5" y="305.0" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="700" fill="#cfe0d6">验证</text>
+          <text x="45.5" y="305.0" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="700" fill="#cfe0d6">保留</text>
+          <circle cx="210" cy="210" r="2.6" fill="#e0a06b"/>
+          <text x="210" y="196" text-anchor="middle" font-family="Microsoft YaHei" font-size="17" font-weight="700" fill="#e8f2ec">可信的判据</text>
+          <text x="210" y="220" text-anchor="middle" font-family="Microsoft YaHei" font-size="11.5" fill="#8ec6ae">新题 · 基线</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+  <aside>收尾不要拖。留三分钟让大家说一个自己项目里反复发生的错，再追问一句：什么样的反例会让你主动撤回这次修改？这个问题能检验一个人有没有真的建立「验证」的直觉。最后提醒一句：仓库里的笔记是持续更新的，欢迎直接提 issue 讨论。</aside>
+</section>
+
+<nav>
+  <button id="prev" aria-label="上一页">←</button>
+  <button id="next" aria-label="下一页">→</button>
+  <span id="count" style="font:12px/1 Georgia,serif;padding:7px 6px;color:#33433f"></span>
+  <button id="notes">备注 N</button>
+  <button id="full">全屏 F</button>
+</nav>
+</main>
+
+<dialog id="dlg">
+  <h3>本页讲者备注</h3>
+  <p id="memo"></p>
+  <button id="closeNote">关闭 · Esc</button>
+</dialog>
+
+<dialog id="zoomFig">
+  <img id="expanded" alt="论文插图放大">
+  <button id="closeZoom">关闭大图 · Esc</button>
+</dialog>
+
+<script>
+const slides=[...document.querySelectorAll('main>.s')];
+slides.forEach((el,j)=>el.dataset.pg=String(j+1).padStart(2,'0'));
+const q=s=>document.querySelector(s);
+let i=0;
+function show(k){
+  i=Math.max(0,Math.min(slides.length-1,k||0));
+  slides.forEach((s,j)=>s.classList.toggle('on',j===i));
+  q('#count').textContent=(i+1)+' / '+slides.length;
+  q('#prev').disabled=!i;
+  q('#next').disabled=i===slides.length-1;
+  history.replaceState(null,'','#'+(i+1));
+}
+function fit(){
+  document.documentElement.style.setProperty('--zoom',Math.min(innerWidth/1280,innerHeight/720));
+}
+function openNote(){
+  q('#memo').innerHTML=slides[i].querySelector('aside')?slides[i].querySelector('aside').innerHTML:'（本页无备注）';
+  q('#dlg').showModal();
+}
+function toggleFull(){
+  if(document.fullscreenElement){document.exitFullscreen();}
+  else{document.documentElement.requestFullscreen().catch(()=>{});}
+}
+q('#prev').onclick=()=>show(i-1);
+q('#next').onclick=()=>show(i+1);
+q('#notes').onclick=openNote;
+q('#full').onclick=toggleFull;
+q('#closeNote').onclick=()=>q('#dlg').close();
+q('#closeZoom').onclick=()=>q('#zoomFig').close();
+
+document.querySelectorAll('.s img').forEach(img=>{
+  img.title='点击查看大图';
+  const open=()=>{const f=q('#expanded');f.src=img.src;f.alt=img.alt;q('#zoomFig').showModal();};
+  img.onclick=open;
+});
+
+onkeydown=e=>{
+  if(document.querySelector('dialog[open]')){
+    if(e.key==='Escape'){document.querySelector('dialog[open]').close();}
+    return;
+  }
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
+  else if(e.key==='Home'){show(0);}
+  else if(e.key==='End'){show(slides.length-1);}
+  else if(e.key.toLowerCase()==='n'){openNote();}
+  else if(e.key.toLowerCase()==='f'){toggleFull();}
+};
+onresize=fit;
+fit();
+show((parseInt(location.hash.slice(1),10)||1)-1);
+</script>
+</body>
+</html>

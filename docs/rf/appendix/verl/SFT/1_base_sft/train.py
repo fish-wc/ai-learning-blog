@@ -87,7 +87,7 @@ def main():
     collate_fn = make_collator(tokenizer.pad_token_id or tokenizer.eos_token_id)
     train_dl = DataLoader(
         train_ds, batch_size=args.micro_batch_size, shuffle=True,
-        collate_fn=collate_fn, num_workers=2, drop_last=True,
+        collate_fn=collate_fn, num_workers=0 if os.name == "nt" else 2, drop_last=True,
     )
 
     # 3. 优化器 + 学习率调度
