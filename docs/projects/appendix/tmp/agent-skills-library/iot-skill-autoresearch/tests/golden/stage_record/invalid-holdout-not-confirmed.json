@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "stage.py@0.1.0",
+  "created_at": "2026-10-19T12:30:00+00:00",
+  "candidate_id": "cand-0001",
+  "gate_action": "accept",
+  "gate_reason": "候选在 selection 上严格改善当前版本（holdout 待确认）",
+  "holdout_action": "regressed",
+  "candidate_skill_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "note": "holdout 未确认的候选不得暂存",
+  "evidence_refs": [],
+  "upstream": {}
+}

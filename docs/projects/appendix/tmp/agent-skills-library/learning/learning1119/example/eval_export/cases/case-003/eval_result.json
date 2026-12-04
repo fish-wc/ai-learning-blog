@@ -1,0 +1,10 @@
+{
+  "result": {
+    "criteria": {
+      "eval-demo": {
+        "explanation": "{\"data\":{\"outputs\":{\"dimension_scores\":{\"D1\":5},\"problem_tags\":[],\"reasoning\":\"正确查询到客厅温度并给出清晰回复。\",\"attribution_node\":\"\",\"category_used\":\"\",\"system_type_used\":\"\",\"safety_gate\":{},\"parse_failed\":false}}}"
+      }
+    },
+    "final_score": 5
+  }
+}

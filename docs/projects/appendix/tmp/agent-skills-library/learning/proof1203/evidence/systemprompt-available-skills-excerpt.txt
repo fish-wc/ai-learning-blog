@@ -1,0 +1,17 @@
+# 摘自 task 35911 / case rid_15bfd085d5854ca2 系统提示词 <available_skills> 中 iot-control 注册项
+# （XML 转义已还原）
+
+```
+on，不因&apos;暂停/继续/播放&apos;关键词归入 music-search-play 或 system-control——本技能会把立即那半（暂停/继续）在前置交给 system-control 执行、延时那半建成定时任务。区别：iot-control/music/system-control 是”当下立刻执行一次”，iot-automation 是”满足条件时自动执行”。</description>
+    <location>/app/xiaoaiclaw-ops/skills/iot-automation/SKILL.md</location>
+  </skill>
+  <skill>
+    <name>iot-control</name>
+    <description>米家智能家居设备的查询与控制。用户明确操控/查询家居IoT设备，或用户表达生活场景、环境感受（如准备睡觉、要出门、家里有点闷、想看电视、朋友来做客）诉求时使用本技能。包含两类：1.明确指令：把客厅灯打开、查询卧室/房间/室内温湿度、室内环境指标、非车端打开空调/风扇/灯，非车端IoT设备状态/耗材/滤芯剩余量/耗电量查询，以及车端明确的家庭IoT设备控制/查询意图；2.模糊意图：有点冷调节家里设备、看书加班观影氛围、清洁打扫房间。本技能不处理手机、音箱、座舱、App的操控以及智能家居的参数问答与故障诊断，例如：打开车上的灯、在车上打开灯/空调、空调为什么不制冷、冰箱的节能系数</description>
+    <location>/workspace/xiaoaiclaw/saas_hotload/overrides/eval-5f5d62c1e199/skills/iot-control/SKILL.md</location>
+  </skill>
+  <skill>
+    <name>local-device-status</name>
+    <description>此技能用于当前设备状态信息获取。用户在手机、小米汽车座舱等设备上询问当前设备的状态信息(如“现在空调多少度” “电量还有多少”)，此技能会自动结合用户当前设备，获取对应状态的信息值。</description>
+    <location>/app/xiaoaiclaw-ops/
+```

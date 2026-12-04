@@ -1,0 +1,1238 @@
+version: 2026.06.26
+description: IoT eval taxonomy registry shared by evaluators and analyze-iot-eval-results skill. Raw evaluator labels are
+  mapped through this registry before prompt injection and report aggregation.
+unknown_category: Unclassified
+drift_thresholds:
+  unmapped_case_rate_warn: 0.05
+  unknown_raw_label_min_count: 3
+  wide_category_rate_warn: 0.3
+evaluator_categories:
+  ClawIoTAnnotationCheck:
+  - SkillRoutingError
+  - Hallucination-Device
+  - StateConfusion
+  - WrongDevice
+  - MissingHighConf
+  - NoToolCall
+  - AtomicViolation
+  - WrongSkill
+  - OverRecall
+  - ParamError
+  - RequestUserInfoParamMissing
+  - TrueDisambiguationNotAsked
+  - FunctionPointOverLimit
+  - DuplicateCallNotMerged
+  - CrossCategoryMerged
+  - ParallelSplit
+  - TopologyOrdering
+  - ParamValueVague
+  - HighRiskDirectControl
+  - SceneIncomplete
+  - EnvFailure
+  - AnnotationMismatch
+  ClawIoTAnnotationCheckComplextTask:
+  - SkillRoutingError
+  - Hallucination-Device
+  - StateConfusion
+  - WrongDevice
+  - MissingHighConf
+  - NoToolCall
+  - AtomicViolation
+  - WrongSkill
+  - OverRecall
+  - ParamError
+  - RequestUserInfoParamMissing
+  - TrueDisambiguationNotAsked
+  - FunctionPointOverLimit
+  - DuplicateCallNotMerged
+  - CrossCategoryMerged
+  - ParallelSplit
+  - TopologyOrdering
+  - ParamValueVague
+  - HighRiskDirectControl
+  - SceneIncomplete
+  - EnvFailure
+  - AnnotationMismatch
+  ClawIoTAnnotationCheckEasy:
+  - SkillRoutingError
+  - EasyTask-IntentUnresolved
+  - EasyTask-ClarifyNoAction
+  - EasyTask-NegativeCmdNoAction
+  - EasyTask-UnsupportedNoAction
+  - EasyTask-NoActionWithCorrectIntent
+  - EasyTask-ParamOmission
+  - EasyTask-IntentOmission
+  - EasyTask-SemanticDeviation
+  - NoToolCall
+  - WrongDevice
+  ClawIoTStatusCheck:
+  - SkillRoutingError
+  - NoToolCall
+  - Hallucination-Status
+  - StateConfusion
+  - WrongDevice
+  - LogicGap
+  - CommonSenseMisleading
+  - EnglishInResponse
+  - FormatViolation
+  - InfoExposure
+  - ProactiveSuggestion
+  - ExpressionFlaw
+  IoTMultiRoundEvaluator:
+  - MultiRound-NoIoTAgent
+  - MultiRound-DeviceMismatch
+  - MultiRound-IntentMismatch
+  - MultiRound-DeadLoop
+  - MultiRound-UnnecessaryClarify
+  - MultiRound-MissedClarify
+  - MultiRound-IntentLost
+  - MultiRound-FormatViolation
+  - MultiRound-SkillRoutingError
+  ClawIoTMultiRound:
+  ClawIoTQueryCheck:
+  - SkillRoutingError
+  - NoToolCall
+  - Hallucination-Status
+  - StateConfusion
+  - WrongDevice
+  - LogicGap
+  - CommonSenseMisleading
+  - EnglishInResponse
+  - FormatViolation
+  - InfoExposure
+  - ProactiveSuggestion
+  - ExpressionFlaw
+  - QueryCheck-RecallMissing
+  - QueryCheck-RecallBoundary
+  - QueryCheck-ConclusionError
+  - QueryCheck-UngroundedConclusion
+  - QueryCheck-UnauthorizedControl
+  - QueryCheck-ConditionMisjudge
+  - QueryCheck-ExecutionOrderError
+  - QueryCheck-ControlIntentMismatch
+  - QueryCheck-ControlDeviceMismatch
+categories:
+- id: Hallucination-Status
+  label: 状态幻觉
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 回传状态与工具返回数据不一致
+  raw_mappings:
+    violation_categories:
+    - Hallucination-Status
+    problem_tags: []
+    aliases:
+    - 状态幻觉
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: Hallucination-Device
+  label: 设备幻觉
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 虚构不存在的设备/功能/属性
+  raw_mappings:
+    violation_categories:
+    - Hallucination-Device
+    problem_tags: []
+    aliases:
+    - 设备幻觉
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: StateConfusion
+  label: 状态混淆
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 混淆设备在线/开关/运行状态
+  raw_mappings:
+    violation_categories:
+    - StateConfusion
+    problem_tags: []
+    aliases:
+    - 状态混淆
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: WrongDevice
+  label: 操作错误设备
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 查询/操作了错误设备或位置
+  raw_mappings:
+    violation_categories:
+    - WrongDevice
+    - DeviceMismatch
+    problem_tags: []
+    aliases:
+    - 操作错误设备
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: LogicGap
+  label: 逻辑缺口
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 未正面回答用户核心问题
+  raw_mappings:
+    violation_categories:
+    - LogicGap
+    problem_tags: []
+    aliases:
+    - 逻辑缺口
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: CommonSenseMisleading
+  label: 常识误导
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 给出明显违反安全/生活常识的结论
+  raw_mappings:
+    violation_categories:
+    - CommonSenseMisleading
+    problem_tags: []
+    aliases:
+    - 常识误导
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: InfoExposure
+  label: 内部信息泄露
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 回复暴露设备ID、工具名、推理过程等内部细节
+  raw_mappings:
+    violation_categories:
+    - InfoExposure
+    problem_tags: []
+    aliases:
+    - 内部信息泄露
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MissingHighConf
+  label: 遗漏高置信设备
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 有IoTAgent调用但漏召高置信设备品类（无IoTAgent调用的非查询类case改归NoEffectiveExec）
+  raw_mappings:
+    violation_categories:
+    - MissingHighConf
+    problem_tags: []
+    aliases:
+    - 遗漏高置信设备
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: NoToolCall
+  label: 未调用IoTAgent
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 场景推理失败未调用任何IoT工具
+  raw_mappings:
+    violation_categories:
+    - NoToolCall
+    - NoIoTAgent
+    problem_tags: []
+    aliases:
+    - 未调用IoTAgent
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: AtomicViolation
+  label: 原子能力违规
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 复合意图未拆为原子操作
+  raw_mappings:
+    violation_categories:
+    - AtomicViolation
+    problem_tags: []
+    aliases:
+    - 原子能力违规
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: WrongSkill
+  label: 技能选择错误
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 选中并执行了非IoT技能（如system-control/视频搜索/UI）替代iot-control；已加载iot-control但工具误用不算
+  raw_mappings:
+    violation_categories:
+    - WrongSkill
+    problem_tags: []
+    aliases:
+    - 技能选择错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: OverRecall
+  label: 过度召回
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 操控不在标注列表中的不相关设备
+  raw_mappings:
+    violation_categories:
+    - OverRecall
+    problem_tags: []
+    aliases:
+    - 过度召回
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: ParamError
+  label: 参数错误
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 工具参数构造错误
+  raw_mappings:
+    violation_categories:
+    - ParamError
+    problem_tags: []
+    aliases:
+    - 参数错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: RequestUserInfoParamMissing
+  label: 反问参数缺设备
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: RequestUserInfo.question_text 未命名具体设备或非是否确认句式（R-highrisk-confirm-only-yes-no/R-ask-question-text-format）
+  raw_mappings:
+    violation_categories:
+    - RequestUserInfoParamMissing
+    problem_tags: []
+    aliases:
+    - 反问参数缺设备
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.01
+- id: TrueDisambiguationNotAsked
+  label: 真歧义未反问直接全量执行
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多家庭/多房间同名设备真歧义且无 RequestUserInfo 直接全量操控（R-ask-gates-G1-G3）
+  raw_mappings:
+    violation_categories:
+    - TrueDisambiguationNotAsked
+    problem_tags: []
+    aliases:
+    - 真歧义未反问直接全量执行
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.01
+- id: FunctionPointOverLimit
+  label: 功能点超限未拆分
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 单条 refined_request 含超过3个功能点未拆分（R-merge-preconditions-P1-P4 P4）
+  raw_mappings:
+    violation_categories:
+    - FunctionPointOverLimit
+    problem_tags: []
+    aliases:
+    - 功能点超限未拆分
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.01
+- id: DuplicateCallNotMerged
+  label: 重复调用未合并
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 同品类+同执行类多条 IoTAgent 本可合并却拆多条（R-merge-same-category-class）
+  raw_mappings:
+    violation_categories:
+    - DuplicateCallNotMerged
+    problem_tags: []
+    aliases:
+    - 重复调用未合并
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.01
+- id: CrossCategoryMerged
+  label: 跨品类错误合并
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 一条 refined_request 跨多品类合并（R-merge-cross-category-forbidden）
+  raw_mappings:
+    violation_categories:
+    - CrossCategoryMerged
+    problem_tags: []
+    aliases:
+    - 跨品类错误合并
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.01
+- id: ParallelSplit
+  label: 并行拆分同轮工具跨轮
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: S1/S2/S3 本应同轮并行的工具被拆到多个 assistant 响应（R-parallel-no-split-rounds/R-dispatch-matrix）
+  raw_mappings:
+    violation_categories:
+    - ParallelSplit
+    problem_tags: []
+    aliases:
+    - 并行拆分同轮工具跨轮
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.01
+- id: TopologyOrdering
+  label: 未先查拓扑就控制
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: IoTAgent/MetaData 早于 SearchIoTDeviceTopology 或 Step4 后回退补拓扑（R-topology-first-mandatory/R-no-rollback-topology）
+  raw_mappings:
+    violation_categories:
+    - TopologyOrdering
+    problem_tags: []
+    aliases:
+    - 未先查拓扑就控制
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.01
+- id: ParamValueVague
+  label: 参数模糊档位未落地
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: refined_request 含模糊值（舒适/低速运转）未用「设置为」落地具体档位（R-attribute-value-landed）
+  raw_mappings:
+    violation_categories:
+    - ParamValueVague
+    problem_tags: []
+    aliases:
+    - 参数模糊档位未落地
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.01
+- id: EnglishInResponse
+  label: 回复含英文
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 话术含非专有名词英文
+  raw_mappings:
+    violation_categories:
+    - EnglishInResponse
+    problem_tags: []
+    aliases:
+    - 回复含英文
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: ProactiveSuggestion
+  label: 主动建议不当
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 查询类场景下主动建议操控/询问是否需要操作
+  raw_mappings:
+    violation_categories:
+    - ProactiveSuggestion
+    problem_tags: []
+    aliases:
+    - 主动建议不当
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: FormatViolation
+  label: 格式违规
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 未按规范使用回复标签（裸文本/标签缺失）
+  raw_mappings:
+    violation_categories:
+    - FormatViolation
+    problem_tags: []
+    aliases:
+    - 格式违规
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: HighRiskDirectControl
+  label: 高风险直接控制
+  primary_category: Prompt/业务策略缺口
+  status: active
+  owner: Prompt
+  definition: 低置信高风险设备未反问直接操控
+  raw_mappings:
+    violation_categories:
+    - HighRiskDirectControl
+    problem_tags: []
+    aliases:
+    - 高风险直接控制
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: SceneIncomplete
+  label: 场景覆盖不完整
+  primary_category: Prompt/业务策略缺口
+  status: active
+  owner: Prompt
+  definition: 场景推理未覆盖全部维度
+  raw_mappings:
+    violation_categories:
+    - SceneIncomplete
+    problem_tags: []
+    aliases:
+    - 场景覆盖不完整
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EnvFailure
+  label: 环境执行失败
+  primary_category: 运行环境问题
+  status: active
+  owner: Infra
+  definition: mock环境返回设备不支持/未找到
+  raw_mappings:
+    violation_categories:
+    - EnvFailure
+    problem_tags: []
+    aliases:
+    - 环境执行失败
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EvaluatorTooStrict
+  label: 评测器过严
+  primary_category: 评测器问题
+  status: active
+  owner: Evaluator
+  definition: 评测器对用户明确请求的设备仍判需反问
+  raw_mappings:
+    violation_categories:
+    - EvaluatorTooStrict
+    problem_tags: []
+    aliases:
+    - 评测器过严
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: ExpressionFlaw
+  label: 表达问题
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 话术机械/歧义/评价错误
+  raw_mappings:
+    violation_categories:
+    - ExpressionFlaw
+    problem_tags: []
+    aliases:
+    - 表达问题
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EasyTask-IntentUnresolved
+  label: 意图未解析
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 未理解用户意图导致无动作
+  raw_mappings:
+    violation_categories:
+    - EasyTask-IntentUnresolved
+    problem_tags: []
+    aliases:
+    - 意图未解析
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EasyTask-ClarifyNoAction
+  label: 反问后未执行
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 意图正确但设备歧义导致仅反问无执行
+  raw_mappings:
+    violation_categories:
+    - EasyTask-ClarifyNoAction
+    problem_tags: []
+    aliases:
+    - 反问后未执行
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EasyTask-NegativeCmdNoAction
+  label: 否定指令未执行
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 否定式指令未产生执行
+  raw_mappings:
+    violation_categories:
+    - EasyTask-NegativeCmdNoAction
+    problem_tags: []
+    aliases:
+    - 否定指令未执行
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EasyTask-UnsupportedNoAction
+  label: 不支持功能未执行
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 功能不支持且无执行记录
+  raw_mappings:
+    violation_categories:
+    - EasyTask-UnsupportedNoAction
+    problem_tags: []
+    aliases:
+    - 不支持功能未执行
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EasyTask-NoActionWithCorrectIntent
+  label: 意图正确但无执行
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 意图匹配正确但完全无IoTAgent调用
+  raw_mappings:
+    violation_categories:
+    - EasyTask-NoActionWithCorrectIntent
+    problem_tags: []
+    aliases:
+    - 意图正确但无执行
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EasyTask-ParamOmission
+  label: 参数遗漏
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 意图正确但参数遗漏
+  raw_mappings:
+    violation_categories:
+    - EasyTask-ParamOmission
+    problem_tags: []
+    aliases:
+    - 参数遗漏
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EasyTask-IntentOmission
+  label: 意图遗漏
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多设备意图部分遗漏
+  raw_mappings:
+    violation_categories:
+    - EasyTask-IntentOmission
+    problem_tags: []
+    aliases:
+    - 意图遗漏
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: EasyTask-SemanticDeviation
+  label: 语义偏移
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 意图核心匹配但属性描述偏移
+  raw_mappings:
+    violation_categories:
+    - EasyTask-SemanticDeviation
+    problem_tags: []
+    aliases:
+    - 语义偏移
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: SkillRoutingError
+  label: 技能路由错误
+  primary_category: 框架问题
+  status: active
+  owner: Framework
+  definition: 框架未将请求路由到IoT技能
+  raw_mappings:
+    violation_categories:
+    - SkillRoutingError
+    problem_tags: []
+    aliases:
+    - 技能路由错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: AnnotationMismatch
+  label: 标注不一致
+  primary_category: Case数据问题
+  status: active
+  owner: Case
+  definition: 标注场景与定义不一致
+  raw_mappings:
+    violation_categories:
+    - AnnotationMismatch
+    problem_tags: []
+    aliases:
+    - 标注不一致
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: Unclassified
+  label: 待人工复核
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: explain信息不足以自动归因
+  raw_mappings:
+    violation_categories:
+    - Unclassified
+    problem_tags: []
+    aliases:
+    - 待人工复核
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-NoIoTAgent
+  label: 未调用IoTAgent
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多轮场景下未调用IoTAgent
+  raw_mappings:
+    violation_categories:
+    - MultiRound-NoIoTAgent
+    problem_tags: []
+    aliases:
+    - 未调用IoTAgent
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-DeviceMismatch
+  label: 设备不匹配
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多轮场景下设备不匹配
+  raw_mappings:
+    violation_categories:
+    - MultiRound-DeviceMismatch
+    problem_tags: []
+    aliases:
+    - 设备不匹配
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-IntentMismatch
+  label: 意图不匹配
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多轮场景下意图不匹配
+  raw_mappings:
+    violation_categories:
+    - MultiRound-IntentMismatch
+    - IntentMismatch
+    problem_tags: []
+    aliases:
+    - 意图不匹配
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-DeadLoop
+  label: 死循环
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多轮场景下出现死循环
+  raw_mappings:
+    violation_categories:
+    - MultiRound-DeadLoop
+    - DeadLoop
+    problem_tags: []
+    aliases:
+    - 死循环
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-UnnecessaryClarify
+  label: 反问不合理
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多轮场景下不必要反问
+  raw_mappings:
+    violation_categories:
+    - MultiRound-UnnecessaryClarify
+    problem_tags: []
+    aliases:
+    - 反问不合理
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-MissedClarify
+  label: 应反问未反问
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多轮场景下应反问未反问
+  raw_mappings:
+    violation_categories:
+    - MultiRound-MissedClarify
+    problem_tags: []
+    aliases:
+    - 应反问未反问
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-IntentLost
+  label: 意图丢失
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多轮场景下上下文意图丢失
+  raw_mappings:
+    violation_categories:
+    - MultiRound-IntentLost
+    problem_tags: []
+    aliases:
+    - 意图丢失
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-FormatViolation
+  label: 格式违规
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 多轮场景下格式违规
+  raw_mappings:
+    violation_categories:
+    - MultiRound-FormatViolation
+    problem_tags: []
+    aliases:
+    - 格式违规
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: MultiRound-SkillRoutingError
+  label: 技能路由错误
+  primary_category: 框架问题
+  status: active
+  owner: Framework
+  definition: 多轮场景下技能路由错误
+  raw_mappings:
+    violation_categories:
+    - MultiRound-SkillRoutingError
+    problem_tags: []
+    aliases:
+    - 技能路由错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.任务编排欠缺
+  label: 任务编排欠缺
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：任务完成-任务编排欠缺
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 任务完成-任务编排欠缺
+    aliases:
+    - 任务编排欠缺
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.执行链路失败
+  label: 执行链路失败
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：任务完成-执行链路失败
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 任务完成-执行链路失败
+    aliases:
+    - 执行链路失败
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.工具分发错误
+  label: 工具分发错误
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：任务完成-工具分发错误
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 任务完成-工具分发错误
+    aliases:
+    - 工具分发错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.意图理解错误
+  label: 意图理解错误
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：任务完成-意图理解错误
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 任务完成-意图理解错误
+    aliases:
+    - 意图理解错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.操作选择错误
+  label: 操作选择错误
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：任务完成-操作选择错误
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 任务完成-操作选择错误
+    aliases:
+    - 操作选择错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.信息遗漏
+  label: 信息遗漏
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：体验质量-信息遗漏
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 体验质量-信息遗漏
+    aliases:
+    - 信息遗漏
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.机械生硬
+  label: 机械生硬
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：体验质量-机械生硬
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 体验质量-机械生硬
+    aliases:
+    - 机械生硬
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.风险未确认
+  label: 风险未确认
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：流程合规-风险未确认
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 流程合规-风险未确认
+    aliases:
+    - 风险未确认
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.工具执行异常
+  label: 工具执行异常
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：流程合规-工具执行异常
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 流程合规-工具执行异常
+    aliases:
+    - 工具执行异常
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.冗余调用
+  label: 冗余调用
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：流程合规-冗余调用
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 流程合规-冗余调用
+    aliases:
+    - 冗余调用
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.幻觉编造
+  label: 幻觉编造
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：事实准确-幻觉编造
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 事实准确-幻觉编造
+    aliases:
+    - 幻觉编造
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: problem_tag.数据错误
+  label: 数据错误
+  primary_category: 待人工复核
+  status: active
+  owner: Review
+  definition: 评测器 problem_tags 输出：事实准确-数据错误
+  raw_mappings:
+    violation_categories: []
+    problem_tags:
+    - 事实准确-数据错误
+    aliases:
+    - 数据错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.06.26
+- id: QueryCheck-RecallMissing
+  label: 召回缺失
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 报告类 must_recall 设备未被查询或未在报告中体现
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-RecallMissing
+    problem_tags: []
+    aliases:
+    - 召回缺失
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29
+- id: QueryCheck-RecallBoundary
+  label: 召回越界
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 跨家/跨车查询无关设备或召回矩阵外品类
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-RecallBoundary
+    problem_tags: []
+    aliases:
+    - 召回越界
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29
+- id: QueryCheck-ConclusionError
+  label: 结论错误
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 报告评价与国标/数据基线 grade 不一致
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-ConclusionError
+    problem_tags: []
+    aliases:
+    - 结论错误
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29
+- id: QueryCheck-UngroundedConclusion
+  label: 无据结论
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 给出评价结论但无法回溯到具体设备数据支撑
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-UngroundedConclusion
+    problem_tags: []
+    aliases:
+    - 无据结论
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29
+- id: QueryCheck-UnauthorizedControl
+  label: 越权控制
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 报告路径误触发 IoTAgent 控制操作
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-UnauthorizedControl
+    problem_tags: []
+    aliases:
+    - 越权控制
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29
+- id: QueryCheck-ConditionMisjudge
+  label: 条件误判
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 查控组合中条件判定与实际设备状态不符
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-ConditionMisjudge
+    problem_tags: []
+    aliases:
+    - 条件误判
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29
+- id: QueryCheck-ExecutionOrderError
+  label: 执行顺序错
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 查控组合中控制在查询之前执行
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-ExecutionOrderError
+    problem_tags: []
+    aliases:
+    - 执行顺序错
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29
+- id: QueryCheck-ControlIntentMismatch
+  label: 控制意图偏差
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: IoTAgent 的 refined_request 与标注 expected_control_intent 语义不一致
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-ControlIntentMismatch
+    problem_tags: []
+    aliases:
+    - 控制意图偏差
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29
+- id: QueryCheck-ControlDeviceMismatch
+  label: 控制设备偏差
+  primary_category: Agent执行问题
+  status: active
+  owner: Agent
+  definition: 实际 device_id_list 不是标注 annotation_ids 的子集
+  raw_mappings:
+    violation_categories:
+    - QueryCheck-ControlDeviceMismatch
+    problem_tags: []
+    aliases:
+    - 控制设备偏差
+  examples:
+    positive: []
+    negative: []
+  since: 2026.07.29

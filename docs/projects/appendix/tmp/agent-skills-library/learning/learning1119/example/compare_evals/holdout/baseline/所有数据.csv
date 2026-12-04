@@ -1,0 +1,2 @@
+request_id,query,status,步数（steps）,轮次数（rounds）,工具调用次数（tool_calls）,工具返回次数（tool_results）,慢系统总时长（total_duration_ms）,总token数（after_response_total_tokens）
+case-201,把卧室空调调到26度,completed,5,2,3,3,12000,800

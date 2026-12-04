@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-11-27T03:20:47+00:00",
+  "config": {
+    "analysis": {
+      "reflect_on_success": false
+    },
+    "evaluation": {
+      "eval_env": "iot-eval",
+      "evaluation_delegate": "agent-eval-pipeline",
+      "evaluator": "eval-demo",
+      "publish_delegate": "claw-iot-deploy",
+      "publish_env": "iot-preview",
+      "recipe": "recipe-demo"
+    },
+    "gate": {
+      "block_on_infra_failure": true,
+      "min_availability_delta": 0.0,
+      "min_paired_net_wins": 1,
+      "min_scored_coverage": 0.9
+    },
+    "metrics": {
+      "primary": "availability_rate",
+      "usable_rule": "score_gte_3"
+    },
+    "optimization": {
+      "allow_full_rewrite": false,
+      "max_changed_chars": 12000,
+      "max_edits_per_candidate": 4
+    },
+    "project": {
+      "artifact_root": "/home/zzy/code/agent-skills-library/learning/learning1119/example/runs",
+      "name": "learning-demo",
+      "target_skill": "/home/zzy/code/agent-skills-library/learning/learning1119/example/target-skill/iot-demo"
+    },
+    "splits": {
+      "analysis": "ref-a",
+      "holdout": "ref-h",
+      "selection": "ref-s"
+    }
+  },
+  "config_sha256": "sha256:0d8f4609a7364bd61cc143272ccafdac3df4e12a02dffa6ac480cba6cee1bbc4",
+  "source_path": "/home/zzy/code/agent-skills-library/learning/learning1119/example/config.json"
+}

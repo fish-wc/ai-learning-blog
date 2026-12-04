@@ -1,0 +1,14 @@
+{
+  "trajectory": [
+    {"role": "user", "content": "打开客厅的灯"},
+    {"role": "assistant", "content": [
+      {"type": "toolCall", "id": "call-1", "name": "miot_control",
+       "arguments": "{\"uid\":\"demo-user\",\"siid\":2,\"piid\":1,\"value\":true}"}
+    ]},
+    {"role": "toolResult", "toolCallId": "call-1", "toolName": "miot_control",
+     "isError": true},
+    {"role": "assistant", "content": [
+      {"type": "text", "text": "操作失败了。"}
+    ]}
+  ]
+}

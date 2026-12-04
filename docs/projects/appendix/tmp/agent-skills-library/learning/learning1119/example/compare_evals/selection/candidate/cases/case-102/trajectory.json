@@ -1,0 +1,34 @@
+{
+  "trajectory": [
+    {
+      "role": "user",
+      "content": "客厅现在多少度？"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "toolCall",
+          "id": "call-1",
+          "name": "miot_query",
+          "arguments": "{\"room\":\"客厅\",\"device\":\"温湿度计\"}"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "call-1",
+      "toolName": "miot_query",
+      "isError": false
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "客厅现在是 26 度。"
+        }
+      ]
+    }
+  ]
+}

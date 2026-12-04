@@ -1,0 +1,22 @@
+{
+  "candidate_id": "candidate-0001",
+  "target_skill": "iot-control",
+  "parent_skill_hash": "sha256:<baseline>",
+  "candidate_skill_hash": "sha256:<candidate>",
+  "edits": [
+    {
+      "proposal_id": "prop-0001",
+      "target_file": "SKILL.md",
+      "operation": "replace",
+      "anchor": "工具成功后的最终回复规则",
+      "content": "只有在工具返回成功且存在执行证据时，才允许输出已完成类总结；否则必须如实说明未完成或失败。",
+      "root_cause": "skill_rule_weak_constraint",
+      "failure_class": "false_success_claim",
+      "evidence_refs": ["case:<id>", "trace:assistant.final_response", "evaluator:reasoning"],
+      "hypothesis": "把执行证据与最终宣称绑定，减少虚假完成。",
+      "risk": "工具成功但没有 UI 卡片时可能误判，需要保留无 UI 的合法成功路径。",
+      "confidence": 0.86,
+      "expected_metrics": ["false_success_rate", "execution_evidence_missing_rate"]
+    }
+  ]
+}

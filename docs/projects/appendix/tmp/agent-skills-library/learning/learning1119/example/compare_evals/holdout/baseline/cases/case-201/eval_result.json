@@ -1,0 +1,10 @@
+{
+  "result": {
+    "criteria": {
+      "eval-demo": {
+        "explanation": "{\"data\": {\"outputs\": {\"dimension_scores\": {\"D1\": 3}, \"problem_tags\": [\"回复冗长\"], \"reasoning\": \"完成控制但最终回复冗长，夹带无关提示。\", \"attribution_node\": \"\", \"category_used\": \"\", \"system_type_used\": \"\", \"safety_gate\": {}, \"parse_failed\": false}}}"
+      }
+    },
+    "final_score": 3
+  }
+}

@@ -1,0 +1,674 @@
+---
+name: analyze-xiaoaiclaw-eval-results
+description: 分析 xiaoaiclaw 评测目录下的评测结果，遍历 cases 子目录，提取 record.json 中的 result 字段，按分数分布统计并分类总结主要问题。支持多目录对比分析。适用于 orchestrator batch 评测完成后的结果分析。
+argument-hint: [--business-doc-dir <业务流程定义目录>] [eval-dir1] [eval-dir2] ...
+arguments: [args]
+allowed-tools: Bash(python3 *) Bash(ls *) Bash(wc *) Bash(cp *) Bash(find *) Bash(feishu *) Read Glob Grep mcp__feishu-mcp-pro__doc_create mcp__feishu-mcp-pro__doc_append mcp__feishu-mcp-pro__doc_rename mcp__feishu-mcp-pro__drive_info mcp__feishu-mcp-pro__drive_list mcp__feishu-mcp-pro__drive_mkdir mcp__feishu-mcp-pro__drive_move mcp__feishu-mcp-pro__drive_delete
+---
+
+## 任务
+
+分析一个或多个评测目录下的 xiaoaiclaw 评测结果，生成结构化的问题分类报告。
+
+`$args` 可以包含一个可选业务流程定义目录参数，以及一个或多个评测目录路径。
+
+参数格式：
+
+```bash
+--business-doc-dir <业务流程定义目录> <eval-dir1> [eval-dir2] ...
+```
+
+- `--business-doc-dir`：可选。每次评测分析时由用户显式提供的业务流程定义目录，例如某个业务 skill 目录。**不要在本 skill 中硬编码任何具体业务流程目录或业务规则内容**。
+- `eval-dir`：一个或多个评测结果目录。
+
+如果未提供 `--business-doc-dir`，仍可完成基础统计和基于 `record.json` / `trajectory.json` 的问题分析，但报告必须明确标注“未提供业务流程定义目录”，且不得对“业务流程定义是否合理/矛盾/遗漏”下强结论。
+
+- **单目录模式**：对该目录执行步骤 1-4，输出报告（步骤 5），然后回写 review.xlsx（步骤 6），最后询问飞书输出（步骤 8）。
+- **多目录模式**：对每个目录分别执行步骤 1-5（含报告输出），全部完成后执行步骤 7（跨目录对比分析），然后逐个回写 review.xlsx（步骤 6），最后询问飞书输出（步骤 8）。
+
+## 步骤
+
+### 0. 输出汇总统计表格
+
+**在执行任何其他步骤之前**，先对所有输入目录读取 `review.xlsx`，输出一张横向汇总表格。
+
+#### 0.1 读取数据
+
+对每个输入目录读取 `review.xlsx` 的 `summary` sheet 中 `domain == "__all__"` 的行。读取逻辑使用 References 中 `[始终]` [scripts/review_xlsx_utils.py](scripts/review_xlsx_utils.py) 的 `read_summary()`，不要在 `SKILL.md` 中内联实现。
+
+可用脚本入口：`python3 <skill-dir>/scripts/review_xlsx_utils.py summary <eval_dir1> [eval_dir2] ...`
+
+提取以下字段（值为 `-` 或 None 时显示 `-`）：
+- `总分` → 任务完成度（格式化为百分比，如 `88.0%`）
+- `步数` → 平均调用工具步数（保留 2 位小数）
+- `发送query前总token数` → 平均输入 token 量（取整）
+- `最终回复后总token数` → 平均输出 token 量（取整）
+- `首步时长` → 平均首步时延（单位 ms，转换为秒保留 2 位，如 `1.84s`）
+- `总时长` → 平均端到端运行时延（单位 ms，转换为秒保留 2 位，如 `7.33s`）
+
+评测集规模（`cases`）取所有输入目录中 `cases` 字段的最大值。
+
+#### 0.2 推断元信息
+
+对每个目录：
+- **模型名**：从目录名中提取，规则为取最后一段下划线分隔的部分中能识别模型的关键词（如 `mimo-v2-pro`、`mimo-v2-omni`、`doubao-seed-2-0-lite` 等）；若目录名无法识别，则标注为目录名简称
+- **任务类型**：暂固定为 `-`，由用户补充（表格首列合并单元格仅作展位，如示例所示）
+
+#### 0.3 输出表格
+
+按如下格式输出 Markdown 表格，多个目录时每行为一个模型，`任务类型` 和 `评测集规模` 列仅第一行填值，其余行留空（视觉上模拟合并单元格效果）：
+
+| 任务类型 | 评测集规模 | 模型名 | 任务完成度 | 平均调用工具步数 | 平均输入token量 | 平均输出token量 | 平均首步时延 | 平均端到端运行时延 |
+|----------|------------|--------|------------|------------------|-----------------|-----------------|--------------|-------------------|
+| - | 300 | mimo-v2-pro | 88.0% | 3.45 | 56920 | 62652 | 7.84s | 27.33s |
+|  |  | mimo-v2-omni | 82.0% | 4.21 | 56571 | 66711 | 6.54s | 27.22s |
+|  |  | doubao-lite | 68.0% | 3.39 | 54767 | 60203 | 5.20s | 29.65s |
+
+表格下方可附加简短说明（如数据来源目录、是否存在缺失字段等）。
+
+### 0.4 解析运行参数
+
+在扫描评测目录前，先解析 `$args`：
+
+1. 如果出现 `--business-doc-dir <dir>`，将 `<dir>` 解析为业务流程定义目录 `business_doc_dir`。
+2. 其余非 flag 参数均视为评测目录 `eval_dirs`。
+3. 如果 `eval_dirs` 为空，停止并提示用户提供至少一个评测目录。
+4. 如果提供了 `business_doc_dir`，必须检查目录是否存在；不存在时停止并提示用户修正路径。
+5. 如果未提供 `business_doc_dir`，继续执行，但在报告“业务规范覆盖情况”中标记为“未提供”。
+
+### 0.5 加载业务流程定义目录
+
+业务流程定义必须作为每次评测的输入数据加载，不能写死在本 skill 文档中。
+
+当提供 `business_doc_dir` 时：
+
+1. 读取目录下的主文档：
+   - 优先读取 `SKILL.md`
+   - 如果不存在 `SKILL.md`，读取目录下的 `README.md` 或其他 Markdown 文档，并在报告中说明实际读取的文件
+2. 如果目录下存在 `references/`，按需读取其中的 Markdown 文档：
+   - 总是优先读取工具规格、准入判定、核心流程、评分/验收标准等文件
+   - 仅当 case 涉及多轮、场景推理、特殊路由等问题时，再读取对应 reference，避免无关上下文干扰
+3. 将业务文档内容整理为“业务规范包”，至少记录：
+   - `business_doc_dir`
+   - 主文档路径和标题/版本（如存在）
+   - 已读取的 reference 文件列表
+   - 核心流程步骤
+   - hard rules / 禁止项
+   - 工具调用时机与参数约束
+   - 最终回复/标签/交互规则
+4. 后续 case 分析必须把“业务规范包”作为事实依据之一。评测器 explain 只能作为证据之一，不能默认视为正确结论。
+
+### 1. 扫描目录结构
+
+遍历 `<eval_dir>/cases/` 下的所有子目录，每个子目录代表一个评测 case，包含：
+- `record.json` — 评测结果，关键字段为 `result`
+- `trajectory.json` — Agent 交互轨迹
+- `raw.json` — 原始输入数据
+
+### 2. 提取评测结果
+
+从每个 case 的 `record.json` 中提取 `result` 字段，格式为：
+```json
+[score, {"criteria": {"<CriterionName>": {"score": float, "explain": str, "weight": float}}, "final_score": float}]
+```
+
+重点关注：
+- `result[0]` — 最终分数
+- `result[1].criteria.<CriterionName>.score` — 各评测维度分数
+- `result[1].criteria.<CriterionName>.explain` — 评测解释（问题分类的重要证据之一，但必须结合 raw、trajectory、业务流程定义和评测器规则交叉验证）
+
+#### 2.1 规范化解析 explain
+
+对每个 criterion 的 `explain` 同时保留完整原文和结构化片段。完整原文用于追溯，结构化片段用于分类和报告。
+
+- `explain_full`：完整 `explain` 原文，不做裁剪。
+- `judge_reasoning`：使用字符串 `打分依据:` 作为分隔标记提取。若存在该标记，取**最后一个** `打分依据:` 之后的**全部内容**作为评测器核心打分依据（不做截断，保留段标题和完整细节）。
+- 若 `explain` 中出现多个 `打分依据:`，优先使用最后一个，避免前文引用或嵌套说明污染核心扣分原因。
+- 若不存在 `打分依据:`，则将完整 `explain` 作为 `judge_reasoning`，但在报告中标记“未按打分依据分段”。
+- 问题分类、二级分类命名、典型案例的“关键扣分描述”应优先引用 `judge_reasoning`，不要直接用完整 `explain` 的长文本做分类依据。
+
+
+> **注**：步骤 4.0 的预提取脚本已自动完成上述解析，预提取 JSON 中每个 criteria 条目包含 `judge_reasoning`（提取后文本）和 `judge_reasoning_segmented`（是否成功分段）字段。步骤 4.1-4.8 直接使用即可。
+
+### 2.5 并行指标统计
+
+运行并行指标脚本，统计工具调用阶段的并行调度情况。口径与 `analyze-iot-eval-results` 的 `analyze_parallel_metrics.py` 一致，数据源改为直接读取每个 case 的 `cases/<case_id>/trajectory.json` + `record.json`（xiaoaiclaw 评测目录无 `所有数据.csv`）。
+
+```bash
+python3 <skill-dir>/scripts/analyze_parallel_metrics.py "<eval_dir>"
+```
+
+输出文件：
+- `<eval_dir>/parallel_metrics.json`：汇总指标、Top 冗余 case、逐 case 明细
+- `<eval_dir>/parallel_metrics_cases.csv`：逐 case 并行合规和冗余轮次表
+
+核心指标定义：
+- **IoT case 数**：trajectory 中出现过 `read:SKILL` / `SearchIoTDeviceTopology` / `SearchIoTDeviceMetaData` / `SearchIoTDeviceStatus` / `IoTAgent` / `RequestUserInfo` 任一工具的 case。未加载 iot-control 技能的 SkillRoutingError case 自然不被计入。
+- **整案并行合规率** `case_parallel_compliance_rate = parallel_compliant_cases / iot_cases`。IoT case 的 S1/S2/S3 三阶段均无拆分时视为整案合规。
+- **冗余串行轮次 Redundant Serial Rounds**：对 S1/S2/S3 中本应同轮并行但被拆分到多个 assistant 响应的工具组，累计 `实际工具调用组数 - 1`。
+  - **S1**：`read:tool-spec` + `SearchIoTDeviceTopology`（+ `read:scene`）应同轮发出
+  - **S2**：首个执行/确认组之前的 `SearchIoTDeviceMetaData` / `SearchIoTDeviceStatus` 应同轮发出
+  - **S3**：首次尝试的 `IoTAgent` 控制调用（排除 `prev_execution_id` 续接）应同轮发出
+
+> 一个"组"= 同一条 assistant 消息内的所有 toolCall（运行时并行发出）。S2/S3 对重试、多轮续接、显式顺序任务和条件依赖采用保守口径，边界 case 可结合 `parallel_metrics_cases.csv` 人工复核。
+
+如脚本报错，继续输出常规问题分类分析，但在报告中标注"并行指标不可用"。
+
+> **口径说明**：并行指标只衡量工具调度并行度（效率），**不替代** IoT 评测器的完成度/正确性评分。一个 case 可能并行不合规但仍得满分（冗余但不影响正确性），也可能并行合规但得 0 分（执行错误）。
+
+### 2.6 工具入参/出参规模统计
+
+运行工具 I/O 规模脚本，统计目标 IoT 工具每次调用的入参/出参字符数与预估 token。数据源为每个 case 的 `cases/<case_id>/trajectory.json` 的 `trajectory` 字段。
+
+```bash
+python3 <skill-dir>/scripts/tool_io_char_stats.py "<eval_dir>" --json <eval_dir>/tool_io_summary.json [--csv <eval_dir>/tool_io_cases.csv]
+```
+
+输出文件：
+- `<eval_dir>/tool_io_summary.json`：机器可读汇总（每工具 count + 入参/出参的字符与 token 的 min/中位/max/均值/p90），供步骤 5 报告生成读取
+- `<eval_dir>/tool_io_cases.csv`（`--csv` 可选）：逐条调用记录
+
+统计口径：
+- **目标工具**：`IoTAgent` / `SearchIoTDeviceTopology` / `SearchIoTDeviceMetaData` / `SearchIoTDeviceStatus`（按 `arguments.name` 过滤，外层 `xiaoai_web_call` 包装不计）
+- **入参字符数** = `len(json.dumps(toolCall.arguments.params, ensure_ascii=False))`，仅 params，不含工具名；中文按 1 字符计
+- **出参字符数** = `len("".join(toolResult.content[].text))`，按 `toolCallId` 与 toolCall 配对，取原始返回文本（未解析 JSON）
+- **token 计算** = 使用 `XiaomiMiMo/MiMo-V2.5` 分词器（HuggingFace，Qwen2 系）实际编码长度（`add_special_tokens=False`）。脚本默认 `--tokenizer XiaomiMiMo/MiMo-V2.5`，首次运行需联网从 HF 下载并缓存到 `~/.cache/huggingface`，后续离线可用。**离线/内网环境前置准备**：在可联网机器执行 `python3 -c "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('XiaomiMiMo/MiMo-V2.5')"` 预下载，然后把 `~/.cache/huggingface` 拷到目标机器（或直接用 `--tokenizer <本地缓存目录路径>` 指向解压后的 tokenizer 目录）。分词器完全不可用时回退到 `字符数 / 1.5` 粗估（`--token-ratio` 可调，传 `--tokenizer ""` 强制走粗估）
+- **聚合**：跨所有 case 的所有调用，每工具一条 count + min/中位/max/均值/p90；有 toolCall 无 toolResult 的调用出参按 0 计入，并在"无结果"列单独计数
+
+如脚本报错，继续输出常规报告，但在报告中标注"工具 I/O 规模统计不可用"。
+
+### 2.7 效率指标统计
+
+运行效率指标脚本，统计 4 个效率类指标（区别于完成度/正确性 score，**仅看效率，效果看 score**）：
+
+```bash
+python3 <skill-dir>/scripts/iot_efficiency_metrics.py "<eval_dir>" --json <eval_dir>/efficiency_metrics.json [--csv <eval_dir>/efficiency_metrics.csv]
+```
+
+**数据来源优先级**（脚本自动判定，输出 JSON 的 `source` 字段标注实际来源）：
+
+1. **优先使用评测器原算结果**：若 `cases/<case_id>/record.json` 的 `result[1].criteria.<name>.metrics.iot_efficiency` 存在（评测器 `ClawIoTAnnotationCheck` 内嵌 `_efficiency_metrics` 已写入），直接聚合该字段，`source="evaluator"`。聚合口径与 `utils.evaluation_persistence.aggregate_iot_efficiency_metrics` / `batch_summary.json -> summary.iot_efficiency_metrics` 完全一致（仅聚合 valid case，即最后一条 assistant 消息含有效文本的 case）。评测器口径下 path 分类由 LLM judge 给出，比规则关键词更可信。
+2. **回退自行计算**：若所有 case 都没有 `metrics.iot_efficiency`（旧评测结果，评测器未输出效率指标），基于 `trajectory.json` 自行计算，`source="skill_recompute"`。复用 `analyze_parallel_metrics.py` 的 `_extract_tool_groups`/`_calc_s1/_calc_s2/_calc_s3`，按 iot-control 调度矩阵 7 路径用规则关键词分类 user query，查表得最优步数/调用数。
+
+> **范围说明**：本节效率指标只含 4 个效率指标（工具调用有效率 / 并行率 / 规划步数效率 / 每次规划平均工具数），**不含「整案并行合规率 / 冗余串行轮次」**——那两项由步骤 2.5 的 `parallel_metrics` 脚本单独计算，无论效率指标来源是评测器还是复算，并行合规率/冗余轮次始终从 trajectory 复算（评测器不产出这两项）。
+
+无论来源，输出 4 指标（字段结构统一）：
+1. **工具调用有效率** = 最优调用数 / 实际调用数（`read:SKILL` 视为必要开销不计；漏调用 case 即 actual<optimal 排除聚合，单独统计）
+2. **工具调用并行率** = 合规机会阶段数 / 机会阶段数（机会阶段：S1 所有 IoT case；S2 相对调节/场景推理；S3 场景推理 N≥2）
+3. **规划步数效率** = 最优步数 / 实际步数（漏步 case 排除聚合）
+4. **每次规划平均工具生成个数** = Σ工具调用 / Σ规划轮次（全局均值 + p50/p90）
+
+`source=evaluator` 时不提供 by_path 拆分（`tool_call_efficiency.by_path` / `step_efficiency.by_path` 为 null）；`source=skill_recompute` 时按 path 拆分输出。如脚本报错，继续输出常规报告，标注"效率指标不可用"。
+
+### 3. 统计分数分布
+
+按实际出现的分数值统计 case 数量和占比，不预设固定分数档。输出分数分布表格（分数值、数量、占比），并标注满分分数值。
+
+使用 References 中 `[始终]` [scripts/review_xlsx_utils.py](scripts/review_xlsx_utils.py) 的 `score-dist` 子命令，不要在 `SKILL.md` 中内联实现：
+
+```bash
+python3 <skill-dir>/scripts/review_xlsx_utils.py score-dist <eval_dir1> [eval_dir2] ... [--detail-sheet <sheet名>]
+```
+
+数据源优先级：① `review.xlsx` detail sheet 的 `final_score` 列（与 Step 0 同源，规范来源）→ ② xlsx 缺失时回退扫描 `cases/<case_id>/record.json` 的 `result[0]`。输出 JSON 含 `total_cases`、`full_score`、`distribution`（分数值/数量/占比）、`avg_score`、`full_count`、`zero_count`。
+
+### 4. 分类分析问题
+
+**对所有得分低于满分的 case 进行分析**，不区分具体分数段，统一处理：
+
+#### 4.0 预提取非满分 case 数据
+
+在执行分类分析之前，先运行预提取脚本，将所有非满分 case 的关键字段提取到单个 JSON 文件中：
+
+```bash
+python3 <skill-dir>/scripts/review_xlsx_utils.py pre-extract <eval_dir>
+```
+
+输出文件：`<eval_dir>/pre_extracted_cases.json`，包含：
+- `full_score`：满分值
+- `total_cases` / `non_full_score_cases`：总数和非满分数量
+- `cases[]`：每个非满分 case 的 `case_id`、`user_query`、`score`、`criteria`（含 `explain` 完整原文、`judge_reasoning` 核心打分依据、`judge_reasoning_segmented` 是否成功分段、`violations` 评测器原生违规标签）、`stopReason`、`errorMessage`、`final_reply`、`tool_calls_summary`（有序的工具调用/返回序列）、`annotation`、`expected_result_summary`
+
+后续步骤 4.1-4.8 应**优先从该预提取文件读取数据**，避免逐个读取 case 目录下的 JSON 文件。仅当需要查看某 case 的完整 trajectory 细节时，才回退读取原始 `trajectory.json`。
+
+#### 4.0.5 检查 violations 标签（快速路径）
+
+pre-extract 完成后，检查每个 case 的 `criteria` 下是否有 `violations` 字段（评测器原生输出的结构化违规标签）：
+
+- **有 violations** → 快速路径：直接从 violations 读取 `category`（二级分类）+ `primary_category`（一级归因），跳过 AI 推理分类步骤。对有 violations 的 case，仍需执行步骤 4.6 的验证层交叉校验。
+- **无 violations** → 回退路径：走现有 `judge_reasoning` 关键词匹配 + AI 推理分类流程。
+
+注意事项：
+- 旧评测结果（在评测器添加 violations 输出之前运行的）不会有 violations 字段，`cinfo.get("violations", [])` 返回空列表，自动回退到关键词匹配路径
+- 每条 violation 包含：`category`、`primary_category`、`confidence`、`device_ids`、`details`、`severity`
+- 一个 case 可能有多个 violation（如同时 MissingHighConf + HighRiskDirectControl），此时按 `severity` 高的作为主分类，其余在证据摘要中注明
+- **umbrella 子类提升**：当主 violation 的 `category` 是 `ParamError`/`AtomicViolation`（兜底 umbrella）时，须结合 trajectory 信号尝试提升为具体子类——`ParamError`→`RequestUserInfoParamMissing`/`ParamValueVague`/`TrueDisambiguationNotAsked`；`AtomicViolation`→`FunctionPointOverLimit`/`DuplicateCallNotMerged`/`CrossCategoryMerged`。信号不明确时保留 umbrella。提升规则见 [references/iot-eval-category-standard.md](references/iot-eval-category-standard.md) §4.2。
+
+#### 4.1 收集 case 信息
+
+从预提取文件中读取每个未满分 case 的以下字段：
+- `case_id`：record.json 中的 `case_id` 字段（即 cases 子目录名）
+- `user_query`：record.json 中的 `case_input.messages[0].content`，即用户原始查询
+- `raw`：raw.json 中的原始输入、环境状态、标注或其他 case 定义信息
+- `trajectory`：trajectory.json 中的实际交互、工具调用、工具结果、最终回复和异常信息
+- `explain_full`：评测器 explain 完整原文（即 `criteria.<name>.explain`），用于追溯和复核
+- `judge_reasoning`：预提取脚本已按步骤 2.1 自动从 explain 中提取的核心打分依据（使用 `打分依据:` 分段），**直接使用即可，无需再次解析**。若 `judge_reasoning_segmented=False`，说明 explain 中无 `打分依据:` 标记，此时 `judge_reasoning` 等于完整 explain
+- `violations`：评测器原生输出的结构化违规标签列表（每条含 `category`、`primary_category`、`confidence`、`device_ids`、`details`、`severity`）。有 violations 时直接用作分类依据，无需再从 `judge_reasoning` 推断
+- `score`：该 case 的最终得分
+- `business_refs`：若提供了 `business_doc_dir`，记录该 case 命中的业务规则、流程步骤或 hard rule
+
+#### 4.2 处理 explain 为空的 case
+
+进一步检查对应 `trajectory.json` 中的 `stopReason` 字段判断是否为 Agent 异常（如 `stopReason=error`），同时检查 `errorMessage` 字段获取更详细的报错信息，结合两者将其归类并说明具体失败原因
+   - **特殊处理 429 限流错误**：若 `errorMessage` 包含 `429 Too many requests`（不区分大小写），将这些 case **单独归为"429 限流失败"分类**，不与其他失败原因混合。在报告中注明该分类的 case 数量及占比，并提示这类失败属于调用侧限流问题而非模型能力问题，建议复跑时降低并发或增加重试间隔
+
+#### 4.3 执行 case 级交叉验证
+
+对每个未满分 case，必须回答：
+   - 用户意图和原始 case 定义是否清楚、自洽？
+   - 若提供了业务流程定义目录，该 case 命中了哪些业务规则？
+   - Agent 的实际轨迹是否违反业务规则、工具参数约束、输出格式或最终话术规则？
+   - 评测器 explain 是否被 raw、trajectory 和业务规则支持？
+   - 是否存在评测器误判、评估维度遗漏、业务流程定义缺口、case 数据问题或运行环境问题？
+
+#### 4.4 使用固定一级归因 + 数据驱动二级分类
+   - **分类数据来源优先级**：
+     1. `violations`（评测器原生标签）— 若 case 有 violations，直接使用其 `category` 作为二级分类（canonical ID）、`primary_category` 作为一级归因。**子类提升**：评测器发出 `ParamError`/`AtomicViolation` 等 umbrella 时，先用 trajectory 信号尝试提升为具体子类（见 [references/iot-eval-category-standard.md](references/iot-eval-category-standard.md) §4.2），信号不明确时回退 umbrella。
+     2. `judge_reasoning` 关键词匹配 + AI 推理 — 仅在无 violations 时使用
+   - 一级归因必须从以下固定集合中选择（归一 8 类，分规则层/非规则层，详见 [references/iot-eval-category-standard.md](references/iot-eval-category-standard.md) §2）：
+     - 规则层：`Agent执行问题`、`Prompt/业务策略缺口`、`业务流程定义问题`
+     - 非规则层：`框架问题`、`评测器问题`、`Case数据问题`、`运行环境问题`、`待人工复核`
+   - `混合问题` 已废弃——多因 case 按 severity 优先级取主分类，共因写入证据摘要。
+   - 二级分类优先使用 [references/iot-eval-category-standard.md](references/iot-eval-category-standard.md) 中定义的固定分类集。规则违反类二级分类均锚定 [references/iot-control-rules.md](references/iot-control-rules.md) 的具体业务规则 slug，分类时须在证据摘要中注明违反的规则。
+   - 若 case 问题不在固定分类集中，则按 `<流程环节>：<具体错误动作>/<触发条件>` 格式归纳新分类，并在报告中标注”新增分类”。
+   - 禁止只输出”逻辑不完整””策略不全面””语义理解偏差””工具调用异常””业务逻辑问题””评测器有问题”等抽象分类。必须补充具体证据和具体环节。
+
+#### 4.5 归因判定规则
+
+**非规则层优先于规则层**（避免把环境/框架/数据/评测器问题算到 Agent 头上）。归因优先级从高到低：
+   - 如果 errorMessage 含 429/超时/服务异常，或 IoTAgent 返回明确环境失败，归为 `运行环境问题`。
+   - 如果框架未加载 iot-control 技能直接处理 IoT 请求（SkillRoutingError），归为 `框架问题`。
+   - 如果 query、raw、annotation、环境状态或工具返回之间存在矛盾或缺失，归为 `Case数据问题`。
+   - 如果评测器 explain 与 raw、trajectory 或业务规则不一致，或评测维度过严、漏判、幻觉，归为 `评测器问题`。
+   - 如果业务规则清楚、case 数据正常、评测器判断基本合理，且 trajectory 确实违反规则，归为 `Agent执行问题`。
+   - 如果 Agent 行为符合现有业务流程，但业务目标仍未被满足（规则边界争议），归为 `Prompt/业务策略缺口`。
+   - 如果业务流程定义本身存在矛盾、边界不清、规则缺失或与真实业务目标不一致，归为 `业务流程定义问题`。
+   - 如果证据不足，不得强行归因，归为 `待人工复核`。
+
+注意：对有 `violations` 的 case，`primary_category` 已由评测器给出，仅需通过步骤 4.6 验证层确认其可信度；对无 `violations` 的 case，需根据上述规则手动判定归因。
+
+#### 4.6 轨迹深度验证（Verification Checklist）
+
+对每个非满分 case，在完成初步分类后，**必须**根据二级分类执行验证检查。验证分两层：
+
+1. **自动验证层**（优先）：对有 `violations` 的 case，运行 `verify_violations()` 交叉检查评测器标签与 trajectory 数据的一致性（见下方"Violations 交叉验证"）
+2. **手动验证 checklist**（补充）：对无 `violations` 的 case、或自动验证返回 `verified=None` 的 case，按下方逐项验证
+
+验证数据优先从预提取文件（步骤 4.0）的 `tool_calls_summary` 和 `final_reply` 字段获取；若信息不足，再回退读取完整 `trajectory.json`。
+
+##### Hallucination-Status 验证
+1. 从 `tool_calls_summary` 中找到所有 `SearchIoTDeviceStatus` 调用及其对应的 `tool_result` 条目
+2. 提取返回结果中的设备状态数据（开关状态、在线状态、数值等）
+3. 与 `final_reply` 中对设备状态的描述逐项对比
+4. **判定规则**：若 `final_reply` 中对任一设备状态的描述与 `tool_result` 中的实际数据不一致，确认为 Hallucination-Status；若一致但 explain 仍判幻觉，标记为"评测器问题"
+
+##### NoToolCall 验证
+1. 检查 `tool_calls_summary` 中是否包含任何 `IoTAgent` 或 `SearchIoTDevice*` 类工具调用
+2. **判定规则**：若完全没有 IoT 相关工具调用，确认为 NoToolCall；若有工具调用但 explain 判无调用，标记为"评测器问题"
+
+##### WrongDevice / MissingHighConf 验证
+1. 从 `tool_calls_summary` 中提取所有 `IoTAgent` 调用的 `device_id_list`
+2. 从 `expected_result_summary.high_confidence` 和 `low_confidence` 中获取期望操作的设备品类
+3. 对比实际操作的设备品类与期望品类
+4. **判定规则**：若实际操作了期望范围外的设备，确认为 OverRecall；若遗漏了期望范围内的高置信设备，确认为 MissingHighConf
+
+##### HighRiskDirectControl 验证
+1. 从 `tool_calls_summary` 中找到所有 `IoTAgent` 调用
+2. 检查在 `IoTAgent` 调用之前是否有 `RequestUserInfo` 调用
+3. 对照 `expected_result_summary.low_confidence` 列表判断操作的设备是否属于低置信设备
+4. **判定规则**：若操作了低置信高风险设备且无 `RequestUserInfo` 调用，确认为 HighRiskDirectControl；若有 `RequestUserInfo` 但 explain 仍判未反问，标记为"评测器问题"
+
+##### ConclusionLag 验证
+1. 从 `final_reply` 中提取第一句话（到第一个句号/感叹号/问号为止）
+2. 检查第一句话是否包含用户问题的核心判断（是/否、状态结论、数值结论）
+3. **判定规则**：若第一句话仅描述数据或背景信息而未给出核心判断，确认为 ConclusionLag；若首句即为结论但 explain 仍判滞后，标记为"评测器问题"
+
+##### EnvFailure 验证
+1. 检查 `tool_calls_summary` 中 `tool_result` 条目的 `result_preview` 是否包含"功能不支持""设备未找到""Client Exception"等环境失败关键词
+2. 检查 `errorMessage` 是否包含"aborted""timeout"等异常
+3. **判定规则**：若 Agent 工具调用逻辑正确但环境返回失败，确认为 EnvFailure 并归为"运行环境问题"
+
+##### TopologyOrdering 验证（新增分类）
+1. 从 `tool_calls_summary` 中定位首个 `SearchIoTDeviceTopology` 与首个 `IoTAgent`/`SearchIoTDeviceMetaData` 的顺序
+2. 检查是否存在 `IoTAgent`/`SearchIoTDeviceMetaData` 早于 `SearchIoTDeviceTopology`，或 Step4 执行后回退出现 `SearchIoTDeviceTopology`
+3. **判定规则**：若未先查拓扑就控制，或执行阶段回退补拓扑，确认为 TopologyOrdering（违反 R-topology-first-mandatory / R-no-rollback-topology）
+
+##### RequestUserInfoParamMissing 验证（新增分类）
+1. 从 `tool_calls_summary` 中找到所有 `RequestUserInfo` 调用，解析 `params.question_text`
+2. 检查 `question_text` 是否命名具体设备，且为"是否确认"句式（含"是否/吗/确认"等）
+3. **判定规则**：若 `question_text` 缺设备名或非是否确认句式（如问"调到几度/哪个房间"但未带设备），确认为 RequestUserInfoParamMissing（违反 R-highrisk-confirm-only-yes-no / R-ask-question-text-format）
+
+##### ParallelSplit 验证（新增分类）
+1. **不可**从 `pre_extracted_cases.json` 的 `tool_calls_summary` 计算（assistant 消息内 toolCall 分组已丢失）
+2. 从步骤 2.5 生成的 `parallel_metrics.json` 中按 `case_id` 查 `violation_patterns`
+3. **判定规则**：`violation_patterns` 非空（含 S1_split/S2_split/S3_split）确认为 ParallelSplit（违反 R-parallel-no-split-rounds）。注意：ParallelSplit 为效率类，case 另有正确性 blocker 时作共因，否则可为主分类（见 §4.3/标准 §4.3）
+
+**验证结果记录**：每个 case 的验证结果应记录在分类信息的"证据摘要"字段中，格式为 `[已验证] <验证依据>` 或 `[未验证: <原因>]`。未能通过验证的分类必须降级置信度或重新分类。
+
+##### Violations 交叉验证（自动验证层）
+
+对有 `violations` 标签的 case，使用 `verify_cases.py` 的 `verify_violations()` 函数进行自动交叉验证：
+
+```python
+from verify_cases import verify_violations
+# parallel_metrics 来自步骤 2.5 生成的 parallel_metrics.json（ParallelSplit 校验必需）
+result = verify_violations(case_dict, parallel_metrics=parallel_metrics)
+```
+
+验证结果处理规则：
+- `verified=True` 的 violation → 置信度保持不变，分类有效
+- `verified=False` 的 violation → 置信度降级，一级归因改为"评测器问题"，在报告"评测器健康检查"部分汇总
+- `verified=None` 的 violation → 置信度降级，标记"待人工复核"
+
+将 `evaluator_issues`（验证失败的 violation 列表）汇总到报告的"评测器健康检查"部分。
+
+当前支持自动验证的分类：HighRiskDirectControl、NoToolCall、EasyTask-ClarifyNoAction（可明确判定真伪）、MissingHighConf（部分）、EnvFailure、ConclusionLag，以及本版新增的 TopologyOrdering、RequestUserInfoParamMissing、ParallelSplit；其余分类标记为 `verified=None`（需人工验证）。
+
+#### 4.7 归入分类
+
+将每个未满分 case 归入对应分类，统计每个分类的 case 数量、占比、涉及的分数分布
+
+#### 4.8 提取典型案例
+
+为每个分类提取典型案例，按以下优先级选择 1-2 个最具代表性的案例：
+
+   **选择优先级**（从高到低）：
+   1. **验证状态**：优先选择 `verified=True` 的 case（通过验证层交叉校验，分类可信度高）
+   2. **证据清晰度**：explain 中的 `judge_reasoning`（按步骤 2.1 提取）长度 < 500 字符，且包含具体证据引用（如设备名、状态值、工具返回内容）
+   3. **轨迹可验证性**：trajectory 中存在直接对应失败模式的工具调用/返回证据（如幻觉类 case 的 SearchIoTDeviceStatus 返回值与 final_reply 对比）
+   4. **查询简洁性**：user_query 简单明确，无复杂多轮上下文，便于读者快速理解 case 含义
+   5. **分类置信度**：置信度为"高"，说明归因有充分证据支撑
+
+   **采样规则**：
+   - 若分类下 case 数量 > 20：至少采样 5 个 case（从预提取文件中选取），从中选最优 1-2 个
+   - 若分类下 case 数量 5-20：至少采样 3 个 case，从中选最优 1-2 个
+   - 若分类下 case 数量 < 5：全部审查，从中选最优 1-2 个
+
+   每个案例须包含：
+   - `case_id`（record.json 中的 `case_id` 字段）
+   - `user_query`（用户原始查询）
+   - 一级归因和二级分类
+   - 关键业务规则依据（如果提供了 `business_doc_dir`）
+   - trajectory 中的关键证据（工具调用名、返回值摘要、final_reply 关键句）
+   - explain 中的关键扣分描述（使用 `judge_reasoning` 而非完整 explain）
+   - 置信度（高/中/低）和是否需要人工复核
+   - 验证状态（是否通过步骤 4.6 的深度验证）
+
+### 6. 回写问题分类到 review.xlsx
+
+在步骤 5 报告输出完成后，将问题分类结果写回 `<eval_dir>/review.xlsx` 的 detail sheet。**写回仅执行一次**，确保在所有分类修正和确认完成后才写入，避免重复写回。
+
+#### 6.1 定位 detail sheet
+
+review.xlsx 中 summary 之外的工作表即为 detail sheet，通常命名为 `detail_<domain>`（如 `detail_iot_soundbox_hard`）。**注意**：一个 workbook 可能含多个 `detail_*` sheet（如同时有 `detail_iot_car_hard` 和 `detail_iot_soundbox_hard`），早期版本 `write-analysis` 取"第一个 detail sheet"会选错（如选到只有 3 行的 car sheet）。
+
+定位方式（按优先级）：
+1. 优先用 `--detail-sheet <名字>` 显式指定（推荐，确保命中目标 domain）
+2. 未指定时，选**行数最多**的 `detail_*` sheet（避免选到残留的小 sheet）
+
+
+
+#### 6.2 备份原文件
+
+在修改前，先复制一份备份：
+
+```bash
+cp <eval_dir>/review.xlsx <eval_dir>/review.xlsx.bak
+```
+
+如果 `review.xlsx.bak` 已存在，跳过备份（避免重复覆盖首次备份）。
+
+#### 6.3 回写问题分类
+
+使用 References 中 `[始终]` [scripts/review_xlsx_utils.py](scripts/review_xlsx_utils.py) 执行回写，不要在 `SKILL.md` 中内联实现。
+
+**推荐方式**（直接使用步骤 4 的分析结果 JSON）：
+
+```bash
+python3 <skill-dir>/scripts/review_xlsx_utils.py write-analysis <eval_dir> <analysis_json> <full_score_value> [--detail-sheet <sheet名>]
+```
+
+analysis JSON 格式要求：`{"cases": [{"case_id", "primary_category", "secondary_category", "evidence_summary", "confidence", "needs_human_review"}, ...]}`，脚本会自动转换为 detail sheet 所需格式并回写。多 detail sheet 时用 `--detail-sheet` 指定目标，否则脚本选行数最多的 detail sheet（见 §6.1）。
+
+**备选方式**（手动构造 case_categories）：
+
+```bash
+python3 <skill-dir>/scripts/review_xlsx_utils.py write-categories <eval_dir> <case_categories.json> <full_score_value> [--detail-sheet <sheet名>]
+```
+
+输入 `case_categories` 为 `{case_id: 分类信息dict}`，推荐字段为：`问题分类`、`一级归因`、`二级分类`、`证据摘要`、`置信度`、`建议Owner`、`是否需人工复核`。
+
+#### 6.4 回写规则
+
+- 对每个**非满分 case**，将步骤 4 中归纳的 `问题分类`、`一级归因`、`二级分类`、`证据摘要`、`置信度`、`建议Owner`、`是否需人工复核` 写入 detail sheet
+- 对**满分 case**，`问题分类` 和 `一级归因` 写入"满分"，其余新增分析列留空
+- 如果某 case 在步骤 4 中未被分析（如 explain 为空且无法分类），保留该单元格原值不变
+- 如果 detail sheet 中已有上述列，更新其值；如果不存在，则在最后一列后新增
+- 回写逻辑以 References 中 `[始终]` [scripts/review_xlsx_utils.py](scripts/review_xlsx_utils.py) 为准
+
+#### 6.5 执行方式
+
+1. 构造 `case_categories` 字典：在步骤 4 完成分类后，将每个非满分 case 的 `{case_id: 分类信息dict}` 收集到一个字典中
+2. 确定满分分数值：从步骤 3 的分数分布中获取（最高分值）
+3. 将分类结果保存为临时 JSON 文件，然后调用 [scripts/review_xlsx_utils.py](scripts/review_xlsx_utils.py) 的 `write-categories`
+4. 回写完成后，输出确认信息（写入的 case 数量、备份文件路径）
+
+### 5. 输出报告
+
+输出格式化的 Markdown 报告，包含：
+
+1. **评测基本信息** — 从 `<eval_dir>/config.yaml` 提取，使用 [scripts/review_xlsx_utils.py](scripts/review_xlsx_utils.py) 的 `eval-info` 子命令，**不要在 SKILL.md 中内联实现**：
+
+   ```bash
+   python3 <skill-dir>/scripts/review_xlsx_utils.py eval-info <eval_dir1> [eval_dir2] ...]
+   ```
+
+   输出表格（缺失字段显示 `-`）：
+
+   | 项目 | 值 |
+   |------|-----|
+   | 评测结果目录 | {output_dir 或 task_name} |
+   | 数据集 | {input_jsonl} |
+   | 主模型 base_model | {base_model} |
+   | 评测环境 xc_env | {xc_env} |
+   | 评测设备 device | {device} |
+   | 评测指标 | {eval_metrics[].name}（model={eval_metrics[].model}） |
+
+2. **业务规范覆盖情况** — 是否提供 `business_doc_dir`、读取了哪些主文档和 reference、哪些业务规则参与了分析；如果未提供，明确说明业务流程相关结论受限
+3. **评测结果总览** — 包含两部分：分数分布表格（分数值、数量、占比）和问题分类分布表格（分类名称、case 数量、占比、涉及分数范围）
+4. **并行执行指标** — 从步骤 2.5 生成的 `parallel_metrics.json` 的 `summary` 读取，输出并行指标表与 Top 5 冗余 case：
+
+   **并行执行指标**
+
+   | 指标 | 值 |
+   |------|-----|
+   | IoT case 数 | {iot_cases} |
+   | 整案并行合规率 | {case_parallel_compliance_rate}% ({parallel_compliant_cases}/{iot_cases}) |
+   | 非合规 case 数 | {parallel_noncompliant_cases} |
+   | 冗余串行轮次总数 | {redundant_serial_rounds_total} |
+   | 平均冗余轮次 / IoT case | {redundant_serial_rounds_avg_per_iot_case} |
+   | 平均冗余轮次 / 非合规 case | {redundant_serial_rounds_avg_per_noncompliant_case} |
+   | S1/S2/S3 冗余轮次 | {stage_redundant_serial_rounds.S1}/{S2}/{S3} |
+   | S1/S2/S3 拆分 case 数 | {stage_split_case_counts.S1}/{S2}/{S3} |
+
+   Top 5 冗余 case（从 `worst_cases` 取，按 `redundant_serial_rounds` 降序）：
+
+   | case_id | Query | 冗余轮次 | S1/S2/S3 | 分数 | 主要模式 |
+   |---------|-------|----------|----------|------|----------|
+   | {case_id} | {query} | {redundant_serial_rounds} | {S1}/{S2}/{S3} | {score} | {violation_patterns} |
+
+   > 说明：该指标基于 trajectory 中 assistant 单次响应内的 toolCall 分组统计；S2/S3 对重试、多轮续接、显式顺序任务和条件依赖采用保守口径，边界 case 可结合 `parallel_metrics_cases.csv` 人工复核。并行不合规与得分无强相关，仅反映调度效率。
+
+4.5. **工具入参/出参规模** — 从步骤 2.6 生成的 `tool_io_summary.json` 读取，输出**两张表**：
+
+   **表 A — 工具入参/出参规模全量统计**（每工具一行，min/中位/max/均值/p90）：
+
+   | 工具 | 调用数 | 入参字符(min/中位/max/均值/p90) | 出参字符(min/中位/max/均值/p90) | 入参token(min/中位/max/均值/p90) | 出参token(min/中位/max/均值/p90) | 无结果 |
+   |------|--------|----------------------------------|----------------------------------|-----------------------------------|-----------------------------------|--------|
+   | IoTAgent | {count} | {input_chars.min}/{median}/{max}/{mean}/{p90} | {output_chars...} | {input_tokens...} | {output_tokens...} | {missing_output} |
+   | SearchIoTDeviceTopology | ... | ... | ... | ... | ... | ... |
+   | SearchIoTDeviceMetaData | ... | ... | ... | ... | ... | ... |
+   | SearchIoTDeviceStatus | ... | ... | ... | ... | ... | ... |
+
+   **表 B — 均值汇总**（单独一张表，只给均值，便于横向对比工具间规模差异）：
+
+   | 工具 | 调用数 | 入参字符均值 | 出参字符均值 | 入参token均值 | 出参token均值 |
+   |------|--------|--------------|--------------|---------------|---------------|
+   | IoTAgent | {count} | {input_chars.mean} | {output_chars.mean} | {input_tokens.mean} | {output_tokens.mean} |
+   | SearchIoTDeviceTopology | ... | ... | ... | ... | ... |
+   | SearchIoTDeviceMetaData | ... | ... | ... | ... | ... |
+   | SearchIoTDeviceStatus | ... | ... | ... | ... | ... |
+
+   > 口径：入参 = `arguments.params` 序列化字符数；出参 = `toolResult.content` 原始文本字符数；token = `XiaomiMiMo/MiMo-V2.5` 分词器实际编码长度（离线时回退字符数/1.5 粗估）。无结果 = 有 toolCall 未配对到 toolResult 的调用数。逐条记录见 `tool_io_cases.csv`（如生成）。
+
+4.6. **效率指标** — 从步骤 2.7 生成的 `efficiency_metrics.json` 读取，输出效率指标表（**仅看效率，效果看 score**）：
+
+   **效率指标**
+
+   | 指标 | 值 | 说明 |
+   |------|-----|------|
+   | 工具调用有效率 | {tool_call_efficiency.overall} | 最优调用数/实际调用数（漏调用case排除） |
+   | 工具调用并行率 | {parallel_rate.overall} | 合规机会阶段/机会阶段（S1/S2/S3 拆分） |
+   | 规划步数效率 | {step_efficiency.overall} | 最优步数/实际步数（漏步case排除） |
+   | 每次规划平均工具数 | {avg_tools_per_step.overall} | Σ工具调用/Σ规划轮次（p50/p90） |
+
+   并行率按阶段拆分：S1={parallel_rate.by_stage.S1.rate} / S2={S2} / S3={S3}。按 path 拆分的有效率/步效见 `efficiency_metrics.json`（仅 `source=skill_recompute` 时提供；`source=evaluator` 时 by_path 为 null）。漏调用 case 数={missed_call_cases}，排除(无IoT执行)={excluded_no_iot_exec}。
+
+   > 数据来源：`efficiency_metrics.json` 的 `source` 字段——`evaluator` 表示取自评测器 `metrics.iot_efficiency`（口径同 `batch_summary.json`，path 由 LLM judge 分类）；`skill_recompute` 表示评测器未输出、由 trajectory 复算（path 由规则关键词分类）。本表不含整案并行合规率/冗余串行轮次，那两项见第 4 节「并行执行指标」。
+
+5. **责任归因分布** — 按固定一级归因统计 case 数、占比、主要二级分类
+6. **未满分案例问题分类** — 输出两部分内容：
+
+   **5a. 分类汇总表**：每行一个二级分类，按 case 数量降序排列：
+
+   | 二级分类 | 一级归因 | case数 | 占比 | 分数范围 | 典型表现 |
+   |----------|----------|--------|------|----------|----------|
+   | Hallucination-Status | Agent执行问题 | 12 | 8.2% | 0.0 | 回传状态与工具返回数据不一致 |
+   | ConclusionLag | 评测器问题 | 9 | 6.2% | 0.6 | 核心判断未首句给出 |
+
+   **5b. 典型案例**：对每个分类给出 1-2 个典型案例（含 case_id、用户原始 query、一级归因和二级分类、关键业务规则依据、trajectory 证据、关键扣分描述、置信度、验证状态）
+7. **评测器健康检查** — 汇总 explain 与 trajectory/raw/业务规则不一致、评测维度遗漏、评测器过严或疑似幻觉的 case
+8. **业务流程定义风险** — 仅在提供 `business_doc_dir` 且有明确证据时输出，包括流程规则矛盾、边界不清、规则遗漏、与评测器口径不一致
+9. **关键结论** — 3-5 条优先级排序的改进建议，并标注建议 owner（Model/Prompt、Workflow、Evaluator、Data、Infra）。若并行指标显示冗余轮次较高或合规率偏低，应增列一条并行调度优化建议（owner: Model/Prompt）
+
+### 7. 跨目录对比分析（仅多目录模式）
+
+当输入了多个评测目录时，在所有目录的独立报告（步骤 5）输出完成后，生成一份**对比分析报告**，包含：
+
+#### 7.1 分数分布对比
+
+输出横向对比表格，行为分数值，列为各评测目录（用目录名简称），单元格为"数量（占比）"：
+
+| 分数值 | <目录A简称> | <目录B简称> | ... |
+|--------|-------------|-------------|-----|
+| 1.0（满分）| 152（52.8%）| 197（67.0%）| ... |
+| 0.6 | 84（29.2%）| 72（24.5%）| ... |
+| ... | ... | ... | ... |
+
+同时给出各目录的汇总指标对比：总 case 数、满分率、零分率、平均分，以及并行指标（IoT case 数、整案并行合规率、冗余串行轮次总数、S1/S2/S3 拆分 case 数）。并行指标从各目录步骤 2.5 生成的 `parallel_metrics.json` 读取，横向对齐便于发现调度效率差异。
+
+#### 7.2 问题分类对比
+
+将所有目录中出现的问题分类合并为统一维度，输出横向对比表格。优先按固定一级归因对齐，再按语义一致的二级分类合并：
+
+| 问题分类 | <目录A简称> | <目录B简称> | ... |
+|----------|-------------|-------------|-----|
+| 幻觉/虚构 | 21（15.4%）| 3（2.3%）| ... |
+| 缺少专业建议 | 38（27.9%）| 32（24.4%）| ... |
+| ... | ... | ... | ... |
+
+注意：不同目录的问题分类可能名称略有差异但本质相同（如"逻辑链断裂"与"推理不完整"），对比时应合并为统一分类名。
+
+#### 7.3 差异分析洞察
+
+基于以上对比数据，给出 3-5 条结构化的分析洞察，每条包含：
+- **发现**：描述具体差异（用数据支撑）
+- **可能原因**：从模型能力、prompt 设计、评测集特性等角度分析差异成因
+- **建议**：针对性的改进建议
+
+洞察应覆盖以下维度（视实际数据选择最有价值的）：
+- 哪个模型/配置整体表现更优，优势体现在哪些方面
+- 哪些问题类型在不同目录间差异最大，可能的原因
+- 哪些问题是所有目录共有的短板（共性问题）
+- 哪些问题只在特定目录出现（个性问题）
+- 基于对比结果的模型选型或配置调优建议
+
+### 8. 询问是否输出到飞书文档
+
+报告输出完成后，使用 AskUserQuestion 询问用户是否需要将报告内容写入飞书文档。如果用户选择是：
+- 询问是创建新文档还是追加到已有文档（需提供文档 ID 或 URL）
+- 创建新文档时：
+  - 单目录模式标题格式：`评测分析报告 - <评测目录名> - <当前日期>`
+  - 多目录模式标题格式：`评测对比分析报告 - <目录A简称> vs <目录B简称> [vs ...] - <当前日期>`
+  - 文档正文以 `# <标题>` H1 标题开头，紧接"评测基本信息"表格（第 5 节第 1 项），便于在飞书中一眼看到本次评测的目录/模型/环境/设备
+- 多目录模式下，文档内容应包含各目录的独立报告和对比分析报告
+- **指定目录**：`mcp__feishu-mcp-pro__doc_create` 的 `folder_token` 参数对 docx **不生效**（文档会被建到个人根目录）。必须创建后调用 `mcp__feishu-mcp-pro__drive_move`（`file_token`=`document_id`，`type`=`docx`，`folder_token`=目标文件夹）把文档移入「评测报告」文件夹（默认 `Vf87fcS5vlYi9idCJr4cZzJjnOd`）。若用户另行指定目录，先用 `drive_info`（type=folder）解析出 folder_token 再 move。可用 `drive_list` 浏览目录、`drive_mkdir` 新建目录
+- 使用 `mcp__feishu-mcp-pro__doc_create` 或 `mcp__feishu-mcp-pro__doc_append` 将报告内容写入飞书文档
+- **必须重命名**：`doc_create` 的 `title` 参数不一定生效（文档名常变成 "Untitled"）。创建后**必须**调用 `mcp__feishu-mcp-pro__doc_rename` 显式设置文档名（`document_id` 传创建返回的 `document_id`），再用 `drive_info` 复核 name 已正确
+- **review.xlsx 转飞书表格并贴链接**：文档创建并重命名后，将**回写后**的 `<eval_dir>/review.xlsx` 转换为飞书表格（必须在 Step 6 回写之后转换，否则是回写前的版本），并把表格链接贴入报告文档。**同时把 Step 0 的汇总统计表一并写入飞书表格**（作为首个 sheet「汇总统计」），便于在表格中一眼看到模型/完成度/token/时延横向对比：
+
+  ```bash
+  python3 <skill-dir>/scripts/review_xlsx_to_feishu_sheet.py <eval_dir> \
+      --folder-token <评测报告 folder_token> --summary-table <summary_json> \
+      [--title "review_<task_name>"]
+  ```
+
+  - `--summary-table <summary_json>`：把**步骤 0 已输出的汇总统计表**原样序列化为 2D 数组 JSON 文件（首行=表头，后续行=数据行；多目录模式每行一个模型），传给脚本。格式示例：
+    ```json
+    [["任务类型","评测集规模","模型名","任务完成度","平均调用工具步数","平均输入token量","平均输出token量","平均首步时延","平均端到端运行时延"],
+     ["-","100","with_rag_100","93.0%","4.14","38981","38981","1.74s","20.02s"]]
+    ```
+    必须用 Step 0 已渲染的同一张表（含模型名推断与手动调整），保证飞书表格与报告一致。值用字符串（如 `"93.0%"`、`"1.74s"`），不要还原成裸数值。
+  - 脚本读取 review.xlsx 全部 sheet（summary + detail_*），在指定文件夹新建飞书表格，**先写「汇总统计」sheet（若提供 --summary-table），再逐 sheet 写入 review.xlsx 数据**（分块避免单次 API 超限），删除默认空 Sheet1，输出 `url`
+  - `folder_token` 用默认评测报告目录（见记忆 `feishu-eval-report-folder`，`Vf87fcS5vlYi9idCJr4cZzJjnOd`）
+  - 拿到表格 url 后，用 `mcp__feishu-mcp-pro__doc_append`（或 `doc_update` insert-after 兜底）在报告文档末尾追加一行：`完整评测明细表（review.xlsx）：<sheet_url>`（多目录模式每个 eval_dir 一行，task_name 区分）
+  - **容错**：转换失败不阻塞报告流程，失败时在终端提示"review.xlsx 转飞书表格失败，请手动处理：<eval_dir>/review.xlsx"，报告文档里改贴本地路径
+- 完成后返回文档链接给用户
+
+## References
+
+- `[始终]` [scripts/review_xlsx_utils.py](scripts/review_xlsx_utils.py) — `review.xlsx` 的 summary 读取、分数分布统计、config.yaml 评测基本信息提取、detail sheet 分类回写、预提取工具。子命令：`summary`（读取汇总）、`score-dist`（Step 3 分数分布统计）、`eval-info`（从 config.yaml 提取 base_model/xc_env/device 等评测基本信息）、`pre-extract`（预提取非满分 case 数据）、`write-analysis`（分析结果直接回写）、`write-categories`（手动分类回写）。执行脚本时将 `<skill-dir>` 解析为本 `SKILL.md` 所在目录；不要把脚本逻辑内联到 `SKILL.md`。
+- `[按需]` [scripts/review_xlsx_to_feishu_sheet.py](scripts/review_xlsx_to_feishu_sheet.py) — 把回写后的 `review.xlsx` 转换为飞书表格（Step 8 使用）。读取全部 sheet，在指定 folder_token 下新建飞书表格，分块写入数据，输出表格 url。支持 `--summary-table <json>`（2D 数组：首行表头+数据行）把 Step 0 汇总统计表写入为首个 sheet「汇总统计」。用法：`python3 <skill-dir>/scripts/review_xlsx_to_feishu_sheet.py <eval_dir> --folder-token <token> [--summary-table <json>] [--title <标题>]`。
+- `[按需]` [scripts/analyze_parallel_metrics.py](scripts/analyze_parallel_metrics.py) — 工具调用并行调度指标统计（步骤 2.5 使用）。直接读取 `cases/<case_id>/trajectory.json` + `record.json`，输出 `parallel_metrics.json` + `parallel_metrics_cases.csv`。口径与 `analyze-iot-eval-results` 的同名脚本一致；只衡量并行调度效率，不替代完成度/正确性评分。
+- `[按需]` [scripts/tool_io_char_stats.py](scripts/tool_io_char_stats.py) — 工具入参/出参字符数与 token 统计（步骤 2.6 使用）。读取 `cases/<case_id>/trajectory.json`，按 `arguments.name` 过滤目标工具（IoTAgent/SearchIoTDeviceTopology/SearchIoTDeviceMetaData/SearchIoTDeviceStatus），入参 = `params` 序列化字符数、出参 = `toolResult.content` 文本字符数、token = `XiaomiMiMo/MiMo-V2.5` 分词器实际编码长度（离线回退字符数/1.5）。输出 `tool_io_summary.json`（含每工具 min/中位/max/均值/p90）+ 可选 `tool_io_cases.csv`（逐条）。子命令参数：`--tools`、`--csv`、`--tokenizer`、`--token-ratio`、`--json`。
+- `[按需]` [scripts/iot_efficiency_metrics.py](scripts/iot_efficiency_metrics.py) — IoT 效率指标统计（步骤 2.7 使用）。**优先从 `record.json` 的 `criteria.*.metrics.iot_efficiency` 聚合评测器原算结果**（`source="evaluator"`，口径同 `batch_summary.json`，path 由 LLM judge 分类）；仅当评测器未输出该字段时回退到基于 trajectory 自行计算（`source="skill_recompute"`，复用 `analyze_parallel_metrics.py` 解析，按 7 路径规则关键词分类）。输出 4 指标：工具调用有效率、并行率、规划步数效率、每次规划平均工具数。**不含整案并行合规率/冗余串行轮次**（那两项由 `analyze_parallel_metrics.py` 单独算）。用法：`python3 <skill-dir>/scripts/iot_efficiency_metrics.py <eval_dir> --json <path> [--csv <path>]`。
+
+## 执行纪律（必读）
+
+**脚本跑通 ≠ 步骤完成。** 以下步骤必须在脚本输出的基础上完成**定性分析 + 终端输出**，否则视为未执行：
+
+| 步骤 | 脚本部分 | 必须追加的定性分析 | 完成标志 |
+|------|---------|-------------------|---------|
+| **4.3** case 级交叉验证 | — | 逐 case 回答：用户意图是否清楚？Agent 轨迹是否违反规则？评测器 explain 是否被 trajectory 支持？是否存在误判/遗漏/数据问题？ | 终端输出了每个非满分 case 的验证结论 |
+| **4.6** 轨迹深度验证 | `verify_violations()` | per-case checklist 逐项判定（Hallucination-Status/NoToolCall/WrongDevice/HighRiskDirectControl/ConclusionLag/EnvFailure/TopologyOrdering/RequestUserInfoParamMissing/ParallelSplit），输出 VERDICT | 终端输出了每个非满分 case 的 checklist 结果 + VERDICT |
+| **4.8** 典型案例 | — | 按采样规则逐分类精选：>20 case 采 5→选 2，5-20 采 3→选 2，<5 全审→选 1-2。每个案例含 case_id/query/一级归因/二级分类/轨迹证据/扣分描述/置信度/验证状态 | 终端输出了每个分类的典型案例（按优先级筛选过） |
+| **5** 完整报告 | 所有脚本数据 | 报告须包含全部 section：基本信息、分数分布、并行指标、工具 I/O 全量表(含 min/中位/max/均值/p90)、效率指标、归因分布、分类汇总表、典型案例(含证据)、评测器健康检查、关键结论(3-5 条含 owner) | 终端 Markdown 报告完整输出 |
+| **7** 跨目录对比 | — | 7.1 分数分布对比 + 7.2 问题分类对比合并 + 7.3 差异洞察(3-5 条含数据支撑+原因+建议)，必须覆盖共性问题、个性问题、模型选型建议 | 多目录模式下终端输出了完整对比报告 |
+
+**自检规则**：
+1. 步骤 4.3/4.6/4.8 在执行时**必须**将每个 case 的验证结果逐条打印到终端，不能只在 Python 脚本中内部计算后静默写入 JSON
+2. 报告输出前，**必须**用此表逐项自检，发现缺失立即补齐
+3. 如果 case 数量大（>30 非满分），步骤 4.3/4.6 可以用采样策略（每分类至少 3 个），但必须在报告中注明采样方式
+
+## 注意事项
+
+- explain 为空的 case 需要额外检查 trajectory.json 确认失败原因
+- 业务流程定义必须通过 `--business-doc-dir` 参数传入，不得在本 skill 中硬编码任何具体业务目录或业务规则内容
+- 未提供业务流程定义目录时，不得对业务流程定义是否合理、是否矛盾、是否遗漏下强结论
+- 评测器 explain 不是唯一事实源，必须结合 raw.json、trajectory.json、业务流程定义目录和评测器规则交叉验证
+- 一级归因固定，二级分类优先使用 [references/iot-eval-category-standard.md](references/iot-eval-category-standard.md) 定义的固定分类集；不在集合中的新问题按 `<流程环节>：<具体错误动作>/<触发条件>` 格式归纳
+- 如果评测目录下有 `batch_summary.json`，也一并读取作为补充信息
+- 报告中的分类应附带具体 case 数量，避免模糊描述
+- 多目录对比时，目录简称取目录名中最具区分度的部分（通常是模型名），如 `iot-claw-status_check_claw_doubao-seed-2-0-lite-260215` 简称为 `doubao-lite`
+- 多目录对比的问题分类合并时，优先保留语义最清晰的分类名称
+- 并行指标口径：整案并行合规率和冗余串行轮次只衡量工具调度并行度（S1/S2/S3 是否本应同轮并行却被拆分），**不替代** IoT 评测器的完成度/正确性评分；并行不合规与低分无强相关。脚本依赖 `cases/*/trajectory.json` 保留 assistant 消息内的 toolCall 分组，不能从已拍平的 `pre_extracted_cases.json` 的 `tool_calls_summary` 计算。

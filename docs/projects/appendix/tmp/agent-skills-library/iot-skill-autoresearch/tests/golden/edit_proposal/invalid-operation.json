@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "agent-draft",
+  "created_at": "2026-10-19T10:00:00+00:00",
+  "candidate_id": "cand-0002",
+  "target_skill": "iot-demo",
+  "parent_skill_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "edits": [
+    {
+      "edit_id": "edit-0001",
+      "target_file": "SKILL.md",
+      "operation": "full_rewrite",
+      "anchor": "# demo",
+      "content": "……",
+      "evidence_refs": ["case-001#evaluator-reasoning"]
+    }
+  ],
+  "budget": {"changed_lines": 800, "files": 1, "changed_chars": 40000},
+  "evidence_refs": ["case-001#evaluator-reasoning"],
+  "analysis_input_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "proposal_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "upstream": {}
+}

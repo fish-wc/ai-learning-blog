@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+构建 TCA mock 数据 (list[object] 结构, 与 MCP 文档 §5.2.1 一致)。
+
+输入: model 字符串数组, 形如 ["zhimi.airp.rma3", "lumi.motion.acn001"]
+       (兼容旧格式 [{"model": "..."}, ...] 和 {"models": [...]} / {"devices": [...]})
+输出: [ { "model": "...", "launch": [...], "action_list": [...] }, ... ]
+       直接作为 props.miot.mock_data.miot_eval_tca 使用 (mock 不需要 name, 已忽略)
+
+数据来源:
+  iceberg_zjyprc_hadoop.miot.scenelaunch_full   -> launch[]
+  iceberg_zjyprc_hadoop.miot.sceneaction_full   -> action_list[]
+通过 kyuubi-cli 拉取, 必须先配置好 region / workspace.
+
+用法:
+  python3 build_tca.py --input models.json --date 20260610 --output miot_eval_tca.json
+  echo '["zhimi.airp.rma3"]' | python3 build_tca.py --date 20260610
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from collections import defaultdict
+from datetime import datetime, timedelta
+from typing import Any
+
+
+KYUUBI_REGION_DEFAULT = "chnbj"
+KYUUBI_WORKSPACE_DEFAULT = "11721"
+KYUUBI_CATALOG = "iceberg_zjyprc_hadoop"
+KYUUBI_ENGINE = "presto"
+
+# spec_type -> protocol_type
+SPEC_TYPE_TO_PROTOCOL = {"spec": 2, "profile": 1}
+
+
+# ---------- 工具函数 ----------
+
+def kyuubi_query(sql: str, region: str, workspace: str) -> dict[str, Any]:
+    """调用 kyuubi-cli 执行 SQL, 返回 {columns, rows} 结构."""
+    cmd = [
+        "kyuubi", "sql", "query", sql,
+        "--catalog", KYUUBI_CATALOG,
+        "--engine", KYUUBI_ENGINE,
+        "--region", region,
+        "--workspace", workspace,
+        "--format", "json",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        sys.stderr.write(f"[kyuubi error] sql={sql}\nstderr={proc.stderr}\n")
+        proc.check_returncode()
+    return json.loads(proc.stdout)
+
+
+def rows_as_dicts(result: dict[str, Any]) -> list[dict[str, Any]]:
+    cols = [c["name"] for c in result["columns"]]
+    return [dict(zip(cols, row)) for row in result["rows"]]
+
+
+def parse_json_field(s: str | None) -> Any:
+    """字段值是字符串形式的 JSON, 解析失败时回退原值."""
+    if s is None or s == "":
+        return None
+    try:
+        return json.loads(s)
+    except (TypeError, ValueError):
+        return s
+
+
+def quote_sql_str(s: str) -> str:
+    return "'" + s.replace("'", "''") + "'"
+
+
+# ---------- 数据装配 ----------
+
+def build_launch_item(row: dict[str, Any]) -> dict[str, Any]:
+    """scenelaunch_full 一行 -> launch[] 一项 (mock 结构, 字段对齐米家原版)."""
+    value = parse_json_field(row.get("value"))
+    attr_new = parse_json_field(row.get("attr"))
+
+    # value_type: 接口里有 attr_new (含 params) 即 99; 布尔/数值/字符串各自映射
+    if isinstance(attr_new, dict) and attr_new.get("attr_id"):
+        value_type = 99
+    elif isinstance(value, bool):
+        value_type = 4
+    elif isinstance(value, (int, float)):
+        value_type = 1
+    elif isinstance(value, str):
+        value_type = 2
+    else:
+        value_type = row.get("value_type") or 0
+
+    spec_type = row.get("spec_type") or ""
+    protocol_type = SPEC_TYPE_TO_PROTOCOL.get(spec_type, 0)
+    intro = row.get("intro") or ""
+
+    item: dict[str, Any] = {
+        "sc_id": row.get("sc_id"),
+        "tr_id": row.get("tr_id"),
+        "src": row.get("src") or "",
+        "key": row.get("key") or "",
+        "value": value,
+        "value_type": value_type,
+        "protocol_type": protocol_type,
+        "name": intro,
+        "name_when_v2": intro,
+        "name_if_v2": intro,
+    }
+    if attr_new is not None:
+        item["attr_new"] = attr_new
+    return item
+
+
+def build_action_item(row: dict[str, Any]) -> dict[str, Any]:
+    """sceneaction_full 一行 -> action_list[] 一项 (mock 结构)."""
+    value = parse_json_field(row.get("value"))
+    spec_type = row.get("spec_type") or ""
+    protocol_type = SPEC_TYPE_TO_PROTOCOL.get(spec_type, 0)
+    intro = row.get("intro") or ""
+    return {
+        "sa_id": row.get("sa_id"),
+        "tr_id": row.get("tr_id"),
+        "name": intro,
+        "keyName": intro,
+        "protocol_type": protocol_type,
+        "payload": {
+            "command": row.get("command") or "",
+            "value": value,
+        },
+    }
+
+
+def fetch_launch(models: list[str], date: str, region: str, workspace: str) -> dict[str, list[dict[str, Any]]]:
+    in_clause = ",".join(quote_sql_str(m) for m in models)
+    sql = (
+        "SELECT sc_id, tr_id, src, key, value, attr, rank, intro, model, "
+        "spec_type, value_type "
+        "FROM iceberg_zjyprc_hadoop.miot.scenelaunch_full "
+        f"WHERE date = {date} AND model IN ({in_clause}) "
+        "AND (available IS NULL OR available <> -1)"
+    )
+    by_model: dict[str, list[tuple[int, dict[str, Any]]]] = defaultdict(list)
+    for row in rows_as_dicts(kyuubi_query(sql, region, workspace)):
+        by_model[row["model"]].append((row.get("rank") or 0, build_launch_item(row)))
+    out: dict[str, list[dict[str, Any]]] = {}
+    for model, items in by_model.items():
+        items.sort(key=lambda t: (t[0], t[1].get("sc_id") or 0))
+        out[model] = [it for _, it in items]
+    return out
+
+
+def fetch_action(models: list[str], date: str, region: str, workspace: str) -> dict[str, list[dict[str, Any]]]:
+    in_clause = ",".join(quote_sql_str(m) for m in models)
+    sql = (
+        "SELECT sa_id, tr_id, command, value, intro, rank, model, spec_type "
+        "FROM iceberg_zjyprc_hadoop.miot.sceneaction_full "
+        f"WHERE date = {date} AND model IN ({in_clause}) "
+        "AND (available IS NULL OR available <> -1)"
+    )
+    by_model: dict[str, list[tuple[int, dict[str, Any]]]] = defaultdict(list)
+    for row in rows_as_dicts(kyuubi_query(sql, region, workspace)):
+        by_model[row["model"]].append((row.get("rank") or 0, build_action_item(row)))
+    out: dict[str, list[dict[str, Any]]] = {}
+    for model, items in by_model.items():
+        items.sort(key=lambda t: (t[0], t[1].get("sa_id") or 0))
+        out[model] = [it for _, it in items]
+    return out
+
+
+def build_tca(models: list[str], date: str, region: str, workspace: str) -> list[dict[str, Any]]:
+    # 去重保留输入顺序
+    seen: set[str] = set()
+    model_order: list[str] = []
+    for m in models:
+        if not m:
+            continue
+        if m not in seen:
+            seen.add(m)
+            model_order.append(m)
+
+    if not model_order:
+        return []
+
+    launch_by_model = fetch_launch(model_order, date, region, workspace)
+    action_by_model = fetch_action(model_order, date, region, workspace)
+
+    return [
+        {
+            "model": m,
+            "launch": launch_by_model.get(m, []),
+            "action_list": action_by_model.get(m, []),
+        }
+        for m in model_order
+    ]
+
+
+# ---------- CLI ----------
+
+def load_models(path: str | None) -> list[str]:
+    """读取并规范化输入为 model 字符串列表.
+
+    支持的输入形态:
+      ["model1", "model2"]                    主流推荐
+      [{"model": "..."}, ...]                  兼容旧 device 格式 (忽略其他字段)
+      {"models":  [...]}  / {"devices": [...]} 包一层 wrapper
+    """
+    if path and path != "-":
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    else:
+        data = json.load(sys.stdin)
+
+    if isinstance(data, dict):
+        data = data.get("models") or data.get("devices") or []
+    if not isinstance(data, list):
+        raise ValueError("输入必须是 model 字符串数组, 形如 [\"zhimi.airp.rma3\", ...]")
+
+    out: list[str] = []
+    for item in data:
+        if isinstance(item, str):
+            out.append(item)
+        elif isinstance(item, dict) and item.get("model"):
+            out.append(str(item["model"]))
+        else:
+            raise ValueError(f"无法解析的输入项: {item!r}")
+    return out
+
+
+def default_date() -> str:
+    return (datetime.now() - timedelta(days=1)).strftime("%Y%m%d")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="构建 TCA mock 数据 (list[object] 结构, 见 MCP 文档 §5.2.1)")
+    parser.add_argument("--input", "-i", help="model 列表 JSON 文件路径; 省略则读 stdin")
+    parser.add_argument("--output", "-o", help="结果 JSON 输出路径; 省略则打印到 stdout")
+    parser.add_argument("--date", default=default_date(), help="数据分区日期 yyyymmdd, 默认昨天")
+    parser.add_argument("--region", default=KYUUBI_REGION_DEFAULT, help=f"kyuubi region (默认 {KYUUBI_REGION_DEFAULT})")
+    parser.add_argument("--workspace", default=KYUUBI_WORKSPACE_DEFAULT, help=f"kyuubi workspace (默认 {KYUUBI_WORKSPACE_DEFAULT})")
+    args = parser.parse_args()
+
+    models = load_models(args.input)
+    result = build_tca(models, args.date, args.region, args.workspace)
+    out_text = json.dumps(result, ensure_ascii=False, indent=2)
+
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as f:
+            f.write(out_text)
+        sys.stderr.write(f"已写入 {args.output} ({len(out_text)} chars)\n")
+    else:
+        print(out_text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

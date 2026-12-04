@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-skills-library.local/iot-skill-autoresearch/lint_report.schema.json",
+  "$comment": "LintReport：候选静态检查的正式报告（方案 v0.10 模块 4）。base_hash/candidate_hash 把报告绑定到输入目录内容；ok 严格由 errors 推导；不含时间戳，内容可确定性复现（golden 测试）。",
+  "title": "LintReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "report_type", "created_by", "deterministic",
+    "run_id", "base", "candidate", "base_hash", "candidate_hash",
+    "added_files", "modified_files", "deleted_files", "changed_files",
+    "candidate_files", "ok", "errors", "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "report_type": {"const": "candidate_lint"},
+    "created_by": {"type": "string", "minLength": 1},
+    "deterministic": {"const": true},
+    "run_id": {"type": ["string", "null"], "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "base": {"type": "string", "minLength": 1},
+    "candidate": {"type": "string", "minLength": 1},
+    "base_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "candidate_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "added_files": {"type": "array", "items": {"type": "string"}},
+    "modified_files": {"type": "array", "items": {"type": "string"}},
+    "deleted_files": {"type": "array", "items": {"type": "string"}},
+    "changed_files": {"type": "array", "items": {"type": "string"}},
+    "candidate_files": {"type": "array", "items": {"type": "string"}},
+    "ok": {"type": "boolean"},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}

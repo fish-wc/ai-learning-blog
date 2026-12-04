@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "gate.py@0.12.0",
+  "decided_at": "2026-10-19T12:00:00+00:00",
+  "candidate_id": "cand-0001",
+  "candidate_skill_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "action": "accept",
+  "hard_checks": {
+    "result": true,
+    "failed_checks": []
+  },
+  "accept_checks": {
+    "result": true,
+    "failed_checks": []
+  },
+  "availability_delta": 0.05,
+  "scored_coverage": 0.95,
+  "holdout_regressed": false,
+  "thresholds_used": {
+    "min_scored_coverage": 0.9,
+    "min_availability_delta": 0.0,
+    "min_paired_net_wins": 1,
+    "block_on_infra_failure": true
+  },
+  "reason": "候选在 selection 上严格改善当前版本，holdout 非退化",
+  "evidence_refs": [
+    "case-001#evaluator-reasoning"
+  ],
+  "upstream": {
+    "split_manifest_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  }
+}

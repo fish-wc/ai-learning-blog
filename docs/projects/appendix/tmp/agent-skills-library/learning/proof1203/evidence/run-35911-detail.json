@@ -1,0 +1,62 @@
+{
+  "id": 35911,
+  "name": "Run-[上线]IoT大盘精简10条-1203_101706-1413",
+  "dataset_id": 319,
+  "dataset_name": "[上线]IoT大盘精简10条",
+  "agent_type": "xiaoaiclaw_skill",
+  "agent_config": {
+    "env": "ptr",
+    "device": "soundbox_with_screen",
+    "model": "mify/xiaomi/mimo-v2.5",
+    "pass_threshold": 0.8,
+    "concurrency": 2,
+    "uid_mode": "auto",
+    "skillOverrideId": "eval-5f5d62c1e199",
+    "auto_attribution": false,
+    "device_config_snapshot": {
+      "device_code": "soundbox_with_screen",
+      "context_device_code": "soundbox_with_screen",
+      "app_id": "1135617357876560896",
+      "capabilities_version": 7011001,
+      "build_version": "",
+      "user_agent": "Build/1770229746",
+      "device_props": {
+        "app_name": "oh11",
+        "app_nick_name": "小爱",
+        "screen_size": "Medium",
+        "device_category": "Device/SoundBox",
+        "license_provider": 0.0,
+        "cross_devices_info": []
+      },
+      "iot_config": {}
+    }
+  },
+  "evaluator_config": [
+    {
+      "name": "[正式上线]IOT_基础功能",
+      "weight": 1.0
+    }
+  ],
+  "retry_config": null,
+  "status": "completed",
+  "progress": 0.0,
+  "total_cases": 10,
+  "completed_cases": 0,
+  "failed_cases": 0,
+  "error_details": [],
+  "overall_score": null,
+  "avg_latency": null,
+  "avg_tool_calls": null,
+  "run_active": false,
+  "created_at": "2026-12-03T10:17:07",
+  "started_at": "2026-12-03T10:18:00",
+  "finished_at": "2026-12-03T10:25:45",
+  "output_dir": "/home/work/data/ai-agent-eval-platform/output/Run-_上线_IoT大盘精简10条-1203_101706-1413-26-12-03-35911",
+  "trajectory_file_id": null,
+  "batch_run_id": 0,
+  "batch_seq": 0,
+  "create_user": "zhangzhiyu7",
+  "dataset_snapshot": "{\"version_num\":null,\"case_count\":10,\"content_hash\":\"4965bce9a2c3c98e26b475109cde0258\",\"hash_source\":\"runtime\"}",
+  "dataset_source_path": "",
+  "dataset_version_num": null
+}

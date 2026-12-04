@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-skills-library.local/iot-skill-autoresearch/normalized_eval.schema.json",
+  "$comment": "NormalizedEval：最终评测目录的归一化产物（精简方案 v0.12 §5 Rollout/Normalize）。usable 由配置 usable_rule 判定；缺失/失败只记 quality.flags，不伪造分数。",
+  "title": "NormalizedEval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "created_at",
+    "eval_dir", "evaluator", "observed_evaluators", "usable_rule",
+    "cases", "summary", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "eval_dir": {"type": "string", "minLength": 1},
+    "evaluator": {"type": "string", "minLength": 1},
+    "observed_evaluators": {"type": "array", "items": {"type": "string"}},
+    "usable_rule": {"type": "string", "minLength": 1},
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id", "query", "status", "evaluator", "score", "scored", "usable",
+          "dimensions", "problem_tags", "reasoning", "attribution",
+          "category", "system_type", "safety_gate", "parse_failed",
+          "trace", "cost", "quality", "source"
+        ],
+        "properties": {
+          "case_id": {"type": "string", "minLength": 1},
+          "query": {"type": "string"},
+          "status": {"type": "string"},
+          "evaluator": {"type": ["string", "null"]},
+          "score": {"type": ["number", "null"]},
+          "scored": {"type": "boolean"},
+          "usable": {"type": "boolean"},
+          "dimensions": {"type": "object"},
+          "problem_tags": {"type": "array"},
+          "reasoning": {"type": "string"},
+          "attribution": {"type": "string"},
+          "category": {"type": "string"},
+          "system_type": {"type": "string"},
+          "safety_gate": {"type": "object"},
+          "parse_failed": {"type": ["boolean", "null"]},
+          "trace": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "event_count", "roles"],
+            "properties": {
+              "path": {"type": "string"},
+              "event_count": {"type": "integer", "minimum": 0},
+              "roles": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["steps", "rounds", "tool_calls", "tool_results",
+                         "duration_ms", "tokens"],
+            "properties": {
+              "steps": {"type": ["number", "null"]},
+              "rounds": {"type": ["number", "null"]},
+              "tool_calls": {"type": ["number", "null"]},
+              "tool_results": {"type": ["number", "null"]},
+              "duration_ms": {"type": ["number", "null"]},
+              "tokens": {"type": ["number", "null"]}
+            }
+          },
+          "quality": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ok", "flags", "error_digests"],
+            "properties": {
+              "ok": {"type": "boolean"},
+              "flags": {"type": "array", "items": {"type": "string"}},
+              "error_digests": {
+                "type": "object",
+                "additionalProperties": {"type": "string", "maxLength": 120}
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["eval_result", "trajectory", "csv"],
+            "properties": {
+              "eval_result": {"type": "string"},
+              "trajectory": {"type": "string"},
+              "csv": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_count", "scored_count", "usable_count",
+        "availability_rate", "scored_availability_rate", "scored_coverage",
+        "mean_score", "quality_flags", "metric_policy"
+      ],
+      "properties": {
+        "case_count": {"type": "integer", "minimum": 0},
+        "scored_count": {"type": "integer", "minimum": 0},
+        "usable_count": {"type": "integer", "minimum": 0},
+        "availability_rate": {"type": ["number", "null"]},
+        "scored_availability_rate": {"type": ["number", "null"]},
+        "scored_coverage": {"type": ["number", "null"]},
+        "mean_score": {"type": ["number", "null"]},
+        "quality_flags": {"type": "object"},
+        "metric_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary_metric", "usable_rule", "denominator",
+                       "efficiency_metrics"],
+          "properties": {
+            "primary_metric": {"type": "string"},
+            "usable_rule": {"type": "string"},
+            "denominator": {"type": "string"},
+            "efficiency_metrics": {"type": "string"}
+          }
+        }
+      }
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "expected_case_ids", "missing_case_ids",
+                   "unexpected_case_ids"],
+      "properties": {
+        "name": {
+          "$comment": "v0.12 三切分：analysis（反思输入）/ selection（候选门禁）/ holdout（泛化确认）；regression 不纳入 MVP",
+          "enum": ["analysis", "selection", "holdout"]
+        },
+        "expected_case_ids": {"type": "array", "items": {"type": "string"}},
+        "missing_case_ids": {"type": "array", "items": {"type": "string"}},
+        "unexpected_case_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eval_dir_hash"],
+      "properties": {
+        "eval_dir_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

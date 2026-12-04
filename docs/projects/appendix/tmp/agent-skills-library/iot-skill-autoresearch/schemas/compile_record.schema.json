@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/compile_record.schema.json",
+  "title": "CompileRecord（精简方案 v0.12 §8 阶段 3；唯一写入者 compile.py）",
+  "$comment": "候选编译的审计记录：提案绑定（proposal_hash）、父版本（parent_skill_hash）、实际编辑预算（重算值，必须与提案声明一致且不超过配置上限）、候选哈希（与 skill_manifest 同算法）、diff 与 lint 报告引用。lint 未过时不写本记录（候选目录保留供检查，但不得进入 candidate_ready）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "created_at", "candidate_id",
+    "proposal_ref", "proposal_hash", "parent_skill_hash",
+    "candidate_skill_hash", "edits_applied", "budget", "diff_ref",
+    "diff_text_ref", "lint_report_ref", "lint_ok", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "candidate_id": {"type": "string", "pattern": "^cand-[0-9]{4}$"},
+    "proposal_ref": {
+      "$comment": "被编译的 EditProposal（相对 run 目录）",
+      "type": "string", "minLength": 1
+    },
+    "proposal_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "parent_skill_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "candidate_skill_hash": {
+      "$comment": "候选技能聚合哈希（snapshot.build_skill_manifest 同算法：SKILL.md + references/** 的 相对路径:sha256 规范化映射）",
+      "type": "string", "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "edits_applied": {"type": "integer", "minimum": 1},
+    "budget": {
+      "$comment": "实际编辑预算（确定性重算）：replace=|anchor|+|content|，insert_after/insert_before=|content|，delete=|anchor|；files=不同 target_file 数量",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changed_lines", "files", "changed_chars"],
+      "properties": {
+        "changed_lines": {"type": "integer", "minimum": 0},
+        "files": {"type": "integer", "minimum": 1},
+        "changed_chars": {"type": "integer", "minimum": 0}
+      }
+    },
+    "diff_ref": {
+      "$comment": "基线 vs 候选的 unified diff（相对候选目录）",
+      "type": "string", "minLength": 1
+    },
+    "diff_text_ref": {
+      "$comment": "人读审查材料：逐修改点「修复前 / 修复后」原文对比（相对候选目录；compile 确定性生成，每候选必产）",
+      "type": "string", "minLength": 1
+    },
+    "lint_report_ref": {
+      "$comment": "静态检查报告（相对候选目录）",
+      "type": "string", "minLength": 1
+    },
+    "lint_ok": {"const": true},
+    "upstream": {"type": "object"}
+  }
+}

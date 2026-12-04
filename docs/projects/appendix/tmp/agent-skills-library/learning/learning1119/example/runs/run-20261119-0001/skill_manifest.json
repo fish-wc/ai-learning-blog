@@ -1,0 +1,28 @@
+{
+  "created_at": "2026-11-27T03:20:47+00:00",
+  "created_by": "snapshot.py@0.12.0",
+  "git_commit": "056c4794c66b1ebc1ff4cb25ef11ba965d0914c6",
+  "git_dirty": true,
+  "parent_hash": null,
+  "paths": [
+    {
+      "bytes": 666,
+      "path": "SKILL.md",
+      "sha256": "sha256:dab84ea12deb4dfcd2b08eafc07b0dae358a8ca69918888ae1b5fb7d9845baa7"
+    },
+    {
+      "bytes": 197,
+      "path": "references/routing.md",
+      "sha256": "sha256:560d206988bcf6f89b65cfc490325f24192e81af41c6fc2b1dada23f65804f20"
+    }
+  ],
+  "run_id": "run-20261119-0001",
+  "schema_version": "1.0.0",
+  "skill_hash": "sha256:0f05fca627d97bc91be70a9a0a2917d5d50cafbb4d7c5829ac7ec3f18dcb9a08",
+  "skill_name": "iot-demo",
+  "skill_root": "/home/zzy/code/agent-skills-library/learning/learning1119/example/target-skill/iot-demo",
+  "source": "baseline_snapshot",
+  "upstream": {
+    "split_manifest_hash": "sha256:194c91698c383372ec1ac1a050769b7a52fc4f390d49e7a55a3063556bbc54ff"
+  }
+}

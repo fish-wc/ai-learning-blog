@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/holdout_decision.schema.json",
+  "title": "HoldoutDecision（精简方案 v0.12 §8 阶段 5；唯一写入者 gate.py 的 holdout 命令）",
+  "$comment": "selection 资格满足（gated + gate accept）后的留出集判定：confirmed = holdout 非退化，候选可进入 staged；regressed = holdout 明确退化，业务结论为拒绝（追加 rejections.jsonl 并迁移到 rejected）。与 gate_decision.json 分离，保证正式决策不可改写。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "decided_at", "candidate_id",
+    "candidate_skill_hash", "action", "availability_delta", "paired_counts",
+    "scored_coverage", "reason", "compare_ref", "evidence_refs", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "decided_at": {"type": "string", "format": "date-time"},
+    "candidate_id": {"type": "string", "pattern": "^cand-[0-9]{4}$"},
+    "candidate_skill_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "action": {
+      "$comment": "confirmed = holdout 非退化（→ holdout_confirmed）；regressed = 明确退化（→ rejected + 拒绝记录）",
+      "enum": ["confirmed", "regressed"]
+    },
+    "availability_delta": {"type": "number"},
+    "paired_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wins", "losses", "ties", "unknown"],
+      "properties": {
+        "wins": {"type": "integer", "minimum": 0},
+        "losses": {"type": "integer", "minimum": 0},
+        "ties": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0}
+      }
+    },
+    "scored_coverage": {"type": "number", "minimum": 0, "maximum": 1},
+    "reason": {"type": "string", "minLength": 1},
+    "compare_ref": {
+      "$comment": "本判定依据的 holdout 比较产物（相对 run 目录）",
+      "const": "compare_holdout.json"
+    },
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "upstream": {"type": "object"}
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/split_manifest.schema.json",
+  "title": "SplitManifest（配置 / 评测平台生产，优化器只读校验并冻结）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "created_by", "dataset_id", "dataset_version", "source",
+    "source_hash", "splits", "exclusion_assertions", "seed", "frozen_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "dataset_version": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "source_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "splits": {
+      "$comment": "v0.12 三切分：analysis 用于反思，selection 用于候选门禁，holdout 用于泛化确认；远程 regression 不纳入 MVP",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysis", "selection", "holdout"],
+      "properties": {
+        "analysis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case_ids"],
+          "properties": {
+            "case_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+          }
+        },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case_ids"],
+          "properties": {
+            "case_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+          }
+        },
+        "holdout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case_ids"],
+          "properties": {
+            "case_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+          }
+        }
+      }
+    },
+    "group_refs": {
+      "$comment": "可选：case_id -> 意图族 / 场景族标签；族标签可选，不把 taxonomy 变成前置依赖",
+      "type": "object"
+    },
+    "exclusion_assertions": {
+      "$comment": "互斥断言的声明式记录；机器校验由 snapshot.validate_split_manifest 执行",
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "seed": {
+      "$comment": "确定性初始切分的种子；非随机切分（显式清单 / 语义族）时为 null",
+      "type": ["string", "integer", "null"]
+    },
+    "frozen_at": {"type": "string", "format": "date-time"}
+  }
+}

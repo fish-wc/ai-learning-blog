@@ -1,0 +1,10 @@
+{
+  "result": {
+    "criteria": {
+      "eval-demo": {
+        "explanation": "{\"data\":{\"outputs\":{\"dimension_scores\":{\"D1\":1},\"problem_tags\":[\"设备控制失败\"],\"reasoning\":\"调用 miot_control 打开客厅灯时工具返回错误，最终没有完成用户请求。\",\"attribution_node\":\"\",\"category_used\":\"\",\"system_type_used\":\"\",\"safety_gate\":{},\"parse_failed\":false}}}"
+      }
+    },
+    "final_score": 1
+  }
+}

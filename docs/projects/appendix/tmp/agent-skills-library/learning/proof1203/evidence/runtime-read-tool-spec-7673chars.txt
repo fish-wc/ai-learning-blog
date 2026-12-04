@@ -1,0 +1,235 @@
+# IoT Control — 工具规格定义
+
+本文件定义 `iot-control` 技能所用全部工具的参数结构、响应字段和调用约束。SKILL.md 中仅描述调用时机与决策逻辑。
+
+---
+
+## SearchIoTDeviceTopology
+
+获取当前家庭的拓扑结构（家庭 → 房间 → 设备）。
+
+- **参数**：无（禁止增加任何参数）
+
+```
+<tool_call>
+<function=xiaoai_web_call>
+<parameter=name>SearchIoTDeviceTopology</parameter>
+<parameter=params>{}</parameter>
+</function>
+</tool_call>
+```
+
+| 响应字段 / 路径 | 说明                                                                                                                   |
+|---|----------------------------------------------------------------------------------------------------------------------|
+| `homes[]` / `rooms[]` / `devices[]` | 家庭 / 房间 / 设备列表                                                                                                       |
+| `homes[].is_car_home` | 是否车端家庭；`true` 时其下所有设备不纳入家居操控候选（见 SKILL.md Step 3.1 位置边界锁定·车端排除）                                                      |
+| `devices[].real_did` | 设备唯一 ID，后续工具 `device_id_list` 的唯一来源；设备组的 `real_did` 以 `group.` 开头                                                    |
+| `devices[].group_id` | 设备所属设备组的 `real_did`；非组员设备无此字段                                                                                        |
+| `devices[].name` / `category` / `expended_category` | 展示名 / 品类 / 扩展品类（开关/插座可外连任意 IoT 设备）                                                                                   |
+| `devices[].sub_category` | 设备子品类                                                                                                                |
+| `devices[].sub_device_categories` | 设备包含的某个服务能够充当的品类列表（如 `["灯","风扇"]`）；含某品类名即表示该设备具备该品类的子服务，指令涉及相关品类时该设备可被品类召回，进入候选集（见 references/sub-service-recall.md） |
+| `devices[].caller_device_type` | 主控设备标识；存在时表示用户通过该设备发出指令，**锁定其所属家庭为主控家庭**，未指定位置时再推理其所在房间                                                              |
+
+---
+
+## SearchIoTDeviceMetaData
+
+查询设备支持的功能点（属性、模式、可调范围）。
+
+- **适用场景**：用户指令涉及调节/设置/切换设备功能、属性、模式，且上下文中无对应功能点信息
+- **不适用**：纯开关操作（打开/关闭灯、关闭空调等）
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `refined_request` | string | 是 | 描述待查设备功能的改写指令 |
+| `device_id_list` | string[] | 是 | 候选设备 `real_did` 列表 |
+
+```
+<tool_call>
+<function=xiaoai_web_call>
+<parameter=name>SearchIoTDeviceMetaData</parameter>
+<parameter=params>{"refined_request": ""<改写后的用户指令>"", "device_id_list": ""<查询设备id列表>""}</parameter>
+</function>
+</tool_call>
+```
+
+| 响应字段 | 说明 |
+|---|---|
+| `service_list` | 功能点名称、可调范围等；推理功能点操作时必须参考，禁止臆造 |
+
+---
+
+## SearchIoTDeviceStatus
+
+查询设备当前状态（开关、功能点值、离在线、授权状态）。
+
+- **适用场景**：所有指令类型，始终在 S2 加载。
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `refined_request` | string | 是 | 描述待查设备状态的改写指令 |
+| `device_id_list` | string[] | 是 | 候选设备 `real_did` 列表 |
+
+```
+<tool_call>
+<function=xiaoai_web_call>
+<parameter=name>SearchIoTDeviceStatus</parameter>
+<parameter=params>{"refined_request": ""<改写后的用户指令>"", "device_id_list": ""<查询设备id列表>""}</parameter>
+</function>
+</tool_call>
+```
+
+| 响应字段 / 路径 | 说明 |
+|---|---|
+| `service_list[].properties[].{spec_name, value, access}` | 开关/功能点状态信息 |
+| `devices[].online` | 设备离在线状态 |
+| `devices[].status` | 设备授权/可控状态 |
+
+---
+
+## OperateIoTDevice
+
+直接批量操作指定设备的指定功能，通过 spec_id 精确指定要操作的属性或动作，支持全部米家品类；同时通过 `interaction_mode` 告知下游本次调用渲染何种 UI 展示卡。
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `exec_params` | object[] | 是 | 设备规格操作列表，每项包含 `real_did`、`spec_id`、`value`（property 必填，action 不传；`confirm_*`/`list_device` 模式不下发 `value`） |
+| `interaction_mode` | string | 是 | 交互卡类型枚举：`operate`/`confirm_home`/`confirm_device`/`list_device`，供下游判定 UI 展示卡类型（见下文「interaction_mode 交互卡类型」） |
+
+`exec_params` 数组项结构：
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `real_did` | string | 是 | 要操作的设备 `real_did` |
+| `spec_id` | string | 是 | 设备操作标识，格式为 `{type}.{siid}.{piid}`，type 为 `property` 或 `action` |
+| `value` | string | 否 | 要设置的属性值，仅 property 操作时需要，均为 string 类型。action 操作时不传此字段 |
+
+```
+<tool_call>
+<function=xiaoai_web_call>
+<parameter=name>OperateIoTDevice</parameter>
+<parameter=params>{"exec_params": [{"real_did": "<real_did>", "spec_id": "<property.X.X 或 action.X.X>", "value": "<值>"}], "interaction_mode": "<operate/confirm_home/confirm_device/list_device>"}</parameter>
+</function>
+</tool_call>
+```
+
+| 响应字段 / 路径 | 说明 |
+|---|---|
+| `operate_result[]` | 操作结果列表，每项对应一条输入指令 |
+| `operate_result[].real_did` | 设备 `real_did` |
+| `operate_result[].spec_id` | 操作的 spec 标识 |
+| `operate_result[].status` | 状态码，`0` 为成功，负数为失败 |
+| `operate_result[].sub_status` | 子状态码，用于更细粒度的状态区分 |
+| `operate_result[].desc` | 状态描述信息，如 `"success"` / `"rpc request timeout"` |
+
+### interaction_mode 交互卡类型（必填）
+
+`interaction_mode` 与 `exec_params` 同级下发，同时承担 spec 指令下发与 UI 卡类型下发：下游按该枚举值判定渲染何种展示卡。
+
+| 枚举值 | 触发场景 | `exec_params` 要求 |
+|---|---|---|
+| `operate` | 设备操作直接执行，无需触发问询（SKILL.md Step 3.2 直接执行的操控类） | 正常下发 `{real_did, spec_id, value}`（action 不传 `value`） |
+| `confirm_home` | 多家庭无法唯一定位，用户需选择操作哪个家庭的设备（SKILL.md Step 3.0 多家庭且无主控锚点） | 传入候选设备 `{real_did, spec_id}`，不下发 `value` |
+| `confirm_device` | 多设备候选，用户需选择操作哪个设备（SKILL.md Step 3.2 直接反问/确认队列；房间消歧落到设备也归此） | 传入候选设备 `{real_did, spec_id}`，不下发 `value` |
+| `list_device` | 查询设备状态展示，或直接展示设备列表 | 无需下发 `value`，仅需设备 `real_did` 与 `spec_id`（涉及开关按键、或子服务中含子品类的情况附对应 `spec_id`） |
+
+- 一次调用只携带一个 `interaction_mode`，不同模式的队列项禁止混合进同一次调用。
+- 用户在 `confirm_home`/`confirm_device` 卡片完成选择后，按 SKILL.md Step 4.1 多轮续接处理：重建 `exec_params`，续接的 `OperateIoTDevice` 调用同样必带 `interaction_mode=operate` 并正常出操作卡——该字段每次调用都必须携带，多轮续接也不例外。
+
+### 组装规则
+
+- `exec_params` 使用 SKILL.md Step 3.3 合并后的 spec 操作数组，一次性包含所有品类、所有设备的操作。
+- `interaction_mode` 按 SKILL.md Step 3.2 映射填写，与 `exec_params` 同级。
+- 所有设备、所有品类的 spec 操作合并到同一个 `exec_params` 数组中，一次调用完成。
+- property 操作的 `value` 必须来自 MetaData `service_list` 中对应 spec 的可选值/范围；枚举/模式类取 `value_range` 冒号前的码值（`"24:Smart/智能洗"` → `"24"`），用中文/英文名下发会返回 `invalid property value`
+- action 操作不传 `value`。少数 action 需同时传入对应的 property 项作为入参，示例：
+
+  query=电饭煲开始快速煮：
+  - 原始 spec 指令：`device_id.action.start_cook`，`device_id.property.cook_mode = "quick_cook"`
+  - 原始 spec 指令中action.start-cook的in参数, 为cook-mode=quick_mode， 而quick_mode对应的value_list值为1
+  - 下发指令：
+  ```
+  OperateIoTDevice(exec_params=[
+    {"real_did": "1234", "spec_id":  "action.2.1"},
+    {"real_did": "1234", "spec_id":  "property.2.2", "value": "1"} 
+  ])
+  ```
+
+---
+
+## RequestUserInfo
+
+向用户发起反问或确认。
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `question_text` | string | 是 | 反问话术（自然语言） |
+
+```
+<tool_call>
+<function=xiaoai_web_call>
+<parameter=name>RequestUserInfo</parameter>
+<parameter=params>{"question_text": ""<反问指令>""}</parameter>
+</function>
+</tool_call>
+```
+
+### 组装规则
+
+- 调用前禁止输出思考过程
+- 所有反问类指令必须调用此工具，禁止直接生成回复话术；调用前不得输出任何 `<concise_summary>` 或 `<detailed_answer>` 话术标签
+
+### question_text 内容格式
+
+根据是否有查询明细，选择以下格式之一：
+
+**格式 A：只有总结 + 反问**（无需展示明细列表）
+
+```
+question_text: "总结内容。反问句？"
+```
+
+示例：`"主卧两盏灯都关着。要帮你打开吗？"`
+
+**格式 B：有明细 + 总结 + 反问**（需要展示设备状态明细等列表）
+
+```
+question_text: "总结内容。反问句？\n明细内容"
+```
+
+示例：
+```
+question_text: "主卧大部分灯都关着。要帮你全部打开吗？\n- 主卧床头灯带：已开 15%\n- 主卧风扇灯：关闭\n- 主卧过道筒灯 ×3：关闭"
+```
+
+`question_text` 中不使用标签。
+
+---
+
+## 设备信息字段含义
+
+理解工具响应中设备相关字段的含义，用于正确抽取设备信息和推理操作。
+
+### 设备拓扑信息（SearchIoTDeviceTopology 响应）
+
+| 信息维度 | 来源 | 说明 |
+|---|---|---|
+| 家庭信息 | 家庭名称 + 设备名家庭语义 | 基于常识从设备名中抽取家庭归属 |
+| 房间信息 | 房间名称 + 设备名房间语义 | 基于常识从设备名中抽取房间归属 |
+| 品类信息 | `category`（真实品类）+ `expended_category`（扩展品类） | 扩展品类表示设备可能隶属多个品类，开关/插座等可外连任意 IoT 设备 |
+| 子品类信息 | `sub_category` | 设备子品类 |
+| 子服务信息 | `sub_device_categories` | 设备包含的某个服务能够充当的品类列表；含某品类名即表示该设备具备该品类子服务，可被该品类召回进入候选集 |
+| 设备 ID | `real_did` | 设备唯一标识，后续工具 `device_id_list` 的唯一来源 |
+
+### 设备功能点信息（SearchIoTDeviceMetaData / SearchIoTDeviceStatus 响应）
+
+- `service_list` 罗列每个设备支持的功能点名称及可调节表达
+- 推理功能点相关操作时**必须**参考该信息，**禁止**臆造设备不具备的功能
+
+### 设备状态信息（SearchIoTDeviceStatus 响应）
+
+| 字段 | 说明 |
+|---|---|
+| `online` | 设备离在线状态 |
+| `service_list[].properties[].value` | 开关/功能点的当前状态或取值 |
+| `status` | 设备授权/可控状态 |

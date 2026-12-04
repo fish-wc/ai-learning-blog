@@ -1,0 +1,34 @@
+{
+  "trajectory": [
+    {
+      "role": "user",
+      "content": "把卧室空调调到26度"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "toolCall",
+          "id": "call-1",
+          "name": "miot_control",
+          "arguments": "{\"uid\":\"demo-user\",\"siid\":7,\"piid\":2,\"value\":26}"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "call-1",
+      "toolName": "miot_control",
+      "isError": false
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "好的，已经把卧室空调调到26度了，另外建议你晚上睡觉的时候可以再调高一点，这样更省电哦，还有什么需要帮助的吗？"
+        }
+      ]
+    }
+  ]
+}

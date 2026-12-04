@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "normalize.py@0.1.0",
+  "created_at": "2026-10-19T10:00:00+00:00",
+  "eval_dir": "/data/eval_export",
+  "evaluator": "eval-demo",
+  "observed_evaluators": ["eval-demo"],
+  "usable_rule": "score_gte_3",
+  "cases": [
+    {
+      "case_id": "case-001",
+      "query": "打开客厅灯",
+      "status": "completed",
+      "evaluator": "eval-demo",
+      "score": 4.0,
+      "scored": true,
+      "usable": true,
+      "dimensions": {"D1": 1.0},
+      "problem_tags": [],
+      "reasoning": "理由",
+      "attribution": "",
+      "category": "",
+      "system_type": "",
+      "safety_gate": {},
+      "parse_failed": false,
+      "trace": {"path": "/data/eval_export/cases/case-001/trajectory.json",
+                "event_count": 2, "roles": ["assistant", "user"]},
+      "cost": {"steps": 5.0, "rounds": 2.0, "tool_calls": 3.0,
+               "tool_results": 3.0, "duration_ms": 12000.0, "tokens": 800.0},
+      "quality": {"ok": true, "flags": [], "error_digests": {}},
+      "source": {"eval_result": "/data/eval_export/cases/case-001/eval_result.json",
+                 "trajectory": "/data/eval_export/cases/case-001/trajectory.json",
+                 "csv": true}
+    }
+  ],
+  "summary": {
+    "case_count": 1,
+    "scored_count": 1,
+    "usable_count": 1,
+    "availability_rate": 1.0,
+    "scored_availability_rate": 1.0,
+    "scored_coverage": 1.0,
+    "mean_score": 4.0,
+    "quality_flags": {},
+    "metric_policy": {
+      "primary_metric": "availability_rate",
+      "usable_rule": "score_gte_3",
+      "denominator": "all_cases",
+      "efficiency_metrics": "diagnostic_only"
+    }
+  },
+  "split": {
+    "name": "selection",
+    "expected_case_ids": ["case-001"],
+    "missing_case_ids": [],
+    "unexpected_case_ids": []
+  },
+  "upstream": {
+    "eval_dir_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  }
+}

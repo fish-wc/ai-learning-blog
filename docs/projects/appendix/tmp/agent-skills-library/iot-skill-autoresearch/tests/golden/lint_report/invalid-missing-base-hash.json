@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "report_type": "candidate_lint",
+  "created_by": "lint.py@0.1.0",
+  "deterministic": true,
+  "run_id": "run-20261019-0001",
+  "base": "/repo/skills/iot-demo",
+  "candidate": "/runs/run-20261019-0001/candidates/cand-0001",
+  "candidate_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "added_files": [],
+  "modified_files": ["SKILL.md"],
+  "deleted_files": [],
+  "changed_files": ["SKILL.md"],
+  "candidate_files": ["SKILL.md"],
+  "ok": true,
+  "errors": [],
+  "warnings": []
+}

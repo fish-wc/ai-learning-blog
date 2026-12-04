@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/stage_record.schema.json",
+  "title": "StageRecord（精简方案 v0.12 §8 阶段 5；唯一写入者 stage.py）",
+  "$comment": "暂存记录：holdout_confirmed 且 holdout_decision.action=confirmed 的候选成为 best_skill（current / best / live 三者分离：best 更新不代表生效；live 只有受控发布后才变化）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "created_at", "candidate_id",
+    "gate_action", "gate_reason", "holdout_action", "candidate_skill_hash",
+    "note", "evidence_refs", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "candidate_id": {"type": "string", "pattern": "^cand-[0-9]{4}$"},
+    "gate_action": {"const": "accept"},
+    "gate_reason": {"type": "string", "minLength": 1},
+    "holdout_action": {"const": "confirmed"},
+    "candidate_skill_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "note": {"type": "string", "minLength": 1},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "upstream": {"type": "object"}
+  }
+}

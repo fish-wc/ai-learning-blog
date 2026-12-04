@@ -1,0 +1,31 @@
+{
+  "artifact_root": "/home/zzy/code/agent-skills-library/learning/learning1119/example/runs/run-20261119-0001",
+  "baseline_analysis_eval_id": null,
+  "best_skill": null,
+  "blocking": null,
+  "created_at": "2026-11-27T03:20:47+00:00",
+  "created_by": "runctl.py@0.12.0",
+  "current_skill": {
+    "candidate_id": null,
+    "skill_hash": "sha256:0f05fca627d97bc91be70a9a0a2917d5d50cafbb4d7c5829ac7ec3f18dcb9a08",
+    "source": "baseline"
+  },
+  "event_seq": 2,
+  "live_skill": {
+    "skill_hash": "sha256:0f05fca627d97bc91be70a9a0a2917d5d50cafbb4d7c5829ac7ec3f18dcb9a08"
+  },
+  "recipe": "recipe-demo",
+  "run_id": "run-20261119-0001",
+  "schema_version": "1.0.0",
+  "state": "baseline_frozen",
+  "target_skill": {
+    "name": "iot-demo",
+    "path": "/home/zzy/code/agent-skills-library/learning/learning1119/example/target-skill/iot-demo"
+  },
+  "updated_at": "2026-11-27T03:20:47+00:00",
+  "upstream": {
+    "skill_hash": "sha256:0f05fca627d97bc91be70a9a0a2917d5d50cafbb4d7c5829ac7ec3f18dcb9a08",
+    "skill_manifest_hash": "sha256:dc516b8fc023c6a4025c6d6dc2dba3040f21d323cb99708f4d045751b2aa93d2",
+    "split_manifest_hash": "sha256:194c91698c383372ec1ac1a050769b7a52fc4f390d49e7a55a3063556bbc54ff"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "result": {
+    "criteria": {
+      "eval-demo": {
+        "explanation": "{\"data\": {\"outputs\": {\"dimension_scores\": {\"D1\": 4}, \"problem_tags\": [], \"reasoning\": \"工具首次报错后修正参数重试成功，并给出清晰的最终回复。\", \"attribution_node\": \"\", \"category_used\": \"\", \"system_type_used\": \"\", \"safety_gate\": {}, \"parse_failed\": false}}}"
+      }
+    },
+    "final_score": 4
+  }
+}

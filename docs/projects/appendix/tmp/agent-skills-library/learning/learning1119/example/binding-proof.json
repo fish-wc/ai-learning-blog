@@ -1,0 +1,6 @@
+{
+  "candidate_skill_hash": "sha256:000ab596a9f3851e7483f13caa29dcf31be10cb160cd258b61e660bd28187302",
+  "verified_by": "agent-eval-pipeline@sim-demo",
+  "verified_at": "2026-11-24T09:30:00+00:00",
+  "note": "仿真绑定证明：证明评测环境实际加载了该候选哈希（部署回执不等于加载证明）"
+}

@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261119-0001",
+  "created_by": "learning-demo-agent",
+  "created_at": "2026-11-19T10:30:00+00:00",
+  "analysis_input_hash": "sha256:ac6d748726a19fadb2d852c029c4aab4951bca28e04be1f6a7cc042bfb0be5cc",
+  "patterns": [
+    {
+      "pattern_id": "P1-tool-error-unhandled",
+      "title": "工具调用失败后未给出可执行的补救",
+      "layer": "tool",
+      "summary": "miot_control 返回错误后，技能没有指导 Agent 读取错误原因并重试或解释，导致任务直接失败。",
+      "confidence": "high",
+      "case_ids": [
+        "case-001"
+      ],
+      "section_mapping": {
+        "status": "mapped",
+        "refs": [
+          {
+            "skill": "iot-demo",
+            "path": "SKILL.md",
+            "title": "设备控制执行",
+            "line": 13,
+            "relation": "该章节只说“判断是设备离线还是参数错误”，未给出失败后的具体补救动作",
+            "confidence": "high",
+            "evidence_refs": [
+              "case-001#tool-calls:1",
+              "case-001#evaluator-reasoning"
+            ]
+          }
+        ],
+        "reason": "失败事实（工具错误）与该章节的控制执行指导直接相关"
+      }
+    },
+    {
+      "pattern_id": "P2-missing-final-reply",
+      "title": "轨迹结束前没有生成最终文字回复",
+      "layer": "final_reply",
+      "summary": "工具查询成功后，Agent 只留下思考内容就结束，没有按规范输出面向用户的最终回复。",
+      "confidence": "high",
+      "case_ids": [
+        "case-002"
+      ],
+      "section_mapping": {
+        "status": "mapped",
+        "refs": [
+          {
+            "skill": "iot-demo",
+            "path": "SKILL.md",
+            "title": "最终回复规范",
+            "line": 18,
+            "relation": "规范要求“必须用一句完整的自然语言告诉用户执行结果”，但没有强制检查点",
+            "confidence": "high",
+            "evidence_refs": [
+              "case-002",
+              "case-002#evaluator-reasoning"
+            ]
+          }
+        ],
+        "reason": "负向轨迹事实（no_final_reply）与该章节的回复规范直接相关"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "case-001",
+      "layer": "tool",
+      "confidence": "high",
+      "defects": [
+        {
+          "statement": "miot_control 工具调用返回错误（isError=true），Agent 未做补救即宣告失败。",
+          "layer": "tool",
+          "confidence": "high",
+          "evidence_refs": [
+            "case-001#tool-calls:1",
+            "case-001#evaluator-reasoning"
+          ]
+        }
+      ],
+      "pattern_ids": [
+        "P1-tool-error-unhandled"
+      ],
+      "section_mapping": {
+        "status": "mapped",
+        "refs": [
+          {
+            "skill": "iot-demo",
+            "path": "SKILL.md",
+            "title": "设备控制执行",
+            "line": 13,
+            "relation": "失败补救指导缺失所在章节",
+            "confidence": "high",
+            "evidence_refs": [
+              "case-001#tool-calls:1"
+            ]
+          }
+        ],
+        "reason": "根因指向控制执行章节的失败处理指导"
+      }
+    },
+    {
+      "case_id": "case-002",
+      "layer": "final_reply",
+      "confidence": "high",
+      "defects": [
+        {
+          "statement": "完整轨迹的最后一个 assistant 事件只有思考内容，没有面向用户的文本回复。",
+          "layer": "final_reply",
+          "confidence": "high",
+          "evidence_refs": [
+            "case-002",
+            "case-002#evaluator-reasoning"
+          ]
+        }
+      ],
+      "pattern_ids": [
+        "P2-missing-final-reply"
+      ],
+      "section_mapping": {
+        "status": "mapped",
+        "refs": [
+          {
+            "skill": "iot-demo",
+            "path": "SKILL.md",
+            "title": "最终回复规范",
+            "line": 18,
+            "relation": "回复规范所在章节",
+            "confidence": "high",
+            "evidence_refs": [
+              "case-002"
+            ]
+          }
+        ],
+        "reason": "根因指向最终回复规范章节"
+      }
+    }
+  ]
+}

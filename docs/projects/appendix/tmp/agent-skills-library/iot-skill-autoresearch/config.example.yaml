@@ -1,0 +1,121 @@
+# iot-skill-autoresearch 运行配置示例（精简方案 v0.12 §7 最小配置）
+#
+# 目标技能、评测配置、三切分、usable 规则、编辑预算、反思口径和门禁阈值
+# 全部由配置提供，优化器核心不硬编码任何技能名称。标注 <待确认> 的值属于
+# 部署特定事实，首次真实运行前必须确认。
+#
+# 本文件逐字段说明功能与作用。v0.12 全部字段都在 run create 时 fail-closed
+# 校验（非法即 exit 2，无任何副作用）；不再有"只冻结不消费"的声明式字段。
+#
+# 不纳入 MVP 的配置：远程预算账本、环境锁策略、发布策略、多模型路由、
+# regression 切分、统计显著性——最小闭环不需要它们。
+
+# ---------------------------------------------------------------------------
+# project：运行定位与产物落盘
+# 决定"目标技能在哪里"与"本次运行的可审计产物写到哪里"。
+# ---------------------------------------------------------------------------
+project:
+  # 项目标识名，用于产物与报告展示。
+  name: xiaoaiclaw-iot-skill-optimization
+  # 【校验】目标技能目录的绝对路径（单技能；目录内必须含 SKILL.md）。
+  # 技能清单（skill_manifest.json）中每个文件的路径都相对该目录解析与
+  # 重算哈希，越界路径 fail-closed；技能名 = 目录名（如 iot-control）。
+  target_skill: /home/cl/ai/xiaoaiclaw/xiaoaiclaw-ops/skills/iot-control
+  # 【校验】实验产物根目录：一次运行的全部文件写在
+  # <artifact_root>/<run_id>/（run_state、事件日志、归一化产物、analysis/、
+  # 门禁决策、rejections.jsonl、暂存回执等）；共享环境锁文件在
+  # <artifact_root>/locks/ 下。
+  artifact_root: /home/cl/ai/xiaoaiclaw/runs
+
+# ---------------------------------------------------------------------------
+# evaluation：评测委托契约
+# 描述"用哪个评测配置 / 评测器，发布到哪个环境、在哪个环境评测、经哪个
+# 被委托技能"。v0.12 只作声明与绑定（远程评测不纳入 MVP，阶段 4 接入），
+# 但字段全部必填校验，防止后续阶段读到空值。
+# ---------------------------------------------------------------------------
+evaluation:
+  # 【校验】评测配置（recipe）标识：固定数据集、评测器、模型、环境、设备
+  # 与切分的一组参数；同时写入 run_state.recipe。
+  recipe: <待确认：评测配置标识>
+  # 【校验】评测器名称：归一化只提取该评测器的 criteria 打分；指定评测器
+  # 缺失的用例记 missing_configured_evaluator 且不计分（fail-closed，
+  # 绝不回退为结果里的第一个 criterion）。
+  evaluator: "[正式上线]IOT_意向性"
+  # 【校验】发布环境标识（候选技能部署目标）。
+  # promote 的内部环境锁按它命名（<artifact_root>/locks/<publish_env>.lock）。
+  # skill 管理平台委托下固定 ptr（平台仅支持小爱 claw PTR）。
+  publish_env: ptr
+  # 【校验】评测环境标识（远程评测执行环境）。
+  eval_env: ptr
+  # 【校验】发布委托技能名（阶段 4 真实调用前的声明；MVP 不调用）。
+  # 当前指定实现：小爱 skill 管理平台 MCP（references/skill-publish-delegate.md）。
+  publish_delegate: xiaoai_skill_platform
+  # 【校验】评测委托技能名（同上）。
+  evaluation_delegate: agent-eval-pipeline
+
+# ---------------------------------------------------------------------------
+# splits：三切分引用（analysis / selection / holdout）
+# 与冻结切分清单（split_manifest.json）的 splits.* 一一对应：
+# analysis 用于只读反思，selection 用于候选门禁比较，holdout 用于泛化确认
+# （holdout 不参与候选生成）。远程 regression 不纳入 MVP。
+# ---------------------------------------------------------------------------
+splits:
+  # 【校验】analysis 切分引用（数据集内标识或清单引用）。
+  analysis: <待确认：analysis 切分引用>
+  # 【校验】selection 切分引用。
+  selection: <待确认：selection 切分引用>
+  # 【校验】holdout 切分引用。
+  holdout: <待确认：holdout 切分引用>
+
+# ---------------------------------------------------------------------------
+# metrics：主指标与 usable 判定规则
+# ---------------------------------------------------------------------------
+metrics:
+  # 【校验】主指标名；当前只支持 availability_rate（可用率 =
+  # usable_cases / all_cases，缺失分数与远程失败计入分母并单独统计）。
+  primary: availability_rate
+  # 【校验】usable 判定规则，形如 score_gte_<数值>（如 score_gte_3 表示
+  # 评分 >= 3 的用例计为可用）；未知规则 fail-closed，不硬编码阈值。
+  usable_rule: score_gte_3
+
+# ---------------------------------------------------------------------------
+# optimization：编辑预算（SkillOpt 的 textual learning rate）
+# 一轮候选只允许受限编辑；完整重写默认禁止。
+# ---------------------------------------------------------------------------
+optimization:
+  # 【校验】单候选最大编辑数（>= 1 的整数）。
+  max_edits_per_candidate: 4
+  # 【校验】单候选最大变更字符数（>= 1 的整数）。
+  max_changed_chars: 12000
+  # 【校验】是否允许完整重写技能文件（布尔；默认 false）。
+  allow_full_rewrite: false
+
+# ---------------------------------------------------------------------------
+# analysis：反思口径
+# ---------------------------------------------------------------------------
+analysis:
+  # 【校验】成功（usable）用例是否参与反思（布尔）；false 时成功用例
+  # 不进入正式失败簇与阶段 3 输入。该配置进入 analysis_input_hash，
+  # 配置变化不会错误复用旧证据。
+  reflect_on_success: false
+  # 注意：max_trace_events_per_case（=200）与 unknown_on_missing_evidence
+  # （=true）在 v0.12 是固定安全常量，不可调；在本节显式给出不同取值即
+  # exit 2（fail-closed，防"看似可调实则被忽略"）。
+
+# ---------------------------------------------------------------------------
+# gate：门禁阈值（候选只有在 selection 上严格改善当前版本才被保留）
+# 决策表见 references/gate-policy.md。
+# ---------------------------------------------------------------------------
+gate:
+  # 【校验】评分覆盖率下限（[0,1] 数值）：低于它说明评测数据质量不足，
+  # 门禁只能 blocked，不出业务结论。
+  min_scored_coverage: 0.9
+  # 【校验】可用率改善下限（数值）：accept 要求 availability_delta > 0
+  # 且 >= 本阈值（0 表示任何严格改善都可接受）。
+  min_availability_delta: 0.0
+  # 【校验】配对净胜下限（>= 0 的整数）：accept 要求
+  # wins - losses >= 本阈值（默认 1，至少净胜一例）。
+  min_paired_net_wins: 1
+  # 【校验】基础设施失败是否阻断（布尔）：true 时 infra_failed 只能
+  # blocked（不伪造业务结论）。
+  block_on_infra_failure: true

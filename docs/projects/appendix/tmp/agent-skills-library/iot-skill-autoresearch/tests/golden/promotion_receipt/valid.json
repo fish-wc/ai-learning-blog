@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "stage.py@0.1.0",
+  "created_at": "2026-10-19T13:00:00+00:00",
+  "candidate_id": "cand-0001",
+  "approval_id": "approval-2026-1019-01",
+  "expected_current_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "actual_current_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "candidate_skill_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "lock_ref": "/tmp/runs/locks/iot-preview.lock",
+  "mode": "applied",
+  "applied": true,
+  "backup_ref": "staging/cand-0001/backup",
+  "rollback_pointer": {
+    "backup_ref": "staging/cand-0001/backup",
+    "previous_live_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "restore": "用备份目录 staging/cand-0001/backup 的内容覆盖当前生效技能根目录 /tmp/iot-demo"
+  },
+  "note": "已按备份 + 写后核验流程真实更新当前生效技能文件；rollback_pointer 是回滚所需的全部材料",
+  "upstream": {}
+}

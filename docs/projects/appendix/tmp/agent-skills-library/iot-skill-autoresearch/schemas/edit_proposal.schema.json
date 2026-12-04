@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/edit_proposal.schema.json",
+  "title": "EditProposal（精简方案 v0.12 §8 阶段 3；唯一写入者 propose.py；Agent 只能提供草稿）",
+  "$comment": "一个候选一份提案，提案内 edits 数量受 optimization.max_edits_per_candidate 约束；编辑预算（changed_lines/files/changed_chars）由起草方声明，propose/compile 按确定性公式重算并 fail-closed 比对：replace=|anchor|+|content|，insert_after/insert_before=|content|，delete=|anchor|（changed_lines 同法按 splitlines 计数）；budget.files = 不同 target_file 数量。anchor_match_mode=exact_unique：应用时在目标文件当前文本中恰好命中一次，0 次或多次均拒绝。整文件重写 = anchor 恰好为全文的 replace，仅当 optimization.allow_full_rewrite=true 才允许。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "created_at", "candidate_id",
+    "target_skill", "parent_skill_hash", "edits", "budget", "evidence_refs",
+    "analysis_input_hash", "proposal_hash", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "candidate_id": {"type": "string", "pattern": "^cand-[0-9]{4}$"},
+    "target_skill": {"type": "string", "minLength": 1},
+    "parent_skill_hash": {
+      "$comment": "提案针对的父版本（= run_state.current_skill.skill_hash）；父版本漂移则提案过期",
+      "type": "string", "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "edits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["edit_id", "target_file", "operation", "anchor", "content",
+                     "evidence_refs", "patch_strategy", "failure_nature"],
+        "properties": {
+          "edit_id": {"type": "string", "pattern": "^edit-[0-9]{4}$"},
+          "target_file": {
+            "$comment": "相对技能根目录的路径；必须是技能清单中已存在的文件（MVP 不新增/删除文件）",
+            "type": "string", "minLength": 1
+          },
+          "operation": {"enum": ["replace", "insert_after", "insert_before", "delete"]},
+          "patch_strategy": {
+            "$comment": "补丁策略（语义操作空间；operation 是文本机制，策略说明修复意图）：add_rule=补缺新增；fix_rule=在缺陷规则本体上修正内容（扩闭集/补项/修步骤，anchor 必须落在缺陷规则/矩阵/召回表本体，禁止在别处叠例外绕过）；rewrite_rule=改写（消解冲突/纠偏/放宽）；strengthen_rule=收紧（弱约束改强制/补检查点）；delete_rule=删除（有害/冗余/冲突方）；revert_patch=撤销历史补丁（anchor=补丁后原文，content=补丁前原文）。合法组合：add_rule→insert_after/insert_before/replace；fix_rule→replace/insert_after/insert_before；rewrite_rule→replace；strengthen_rule→replace/insert_after/insert_before；delete_rule→delete/replace；revert_patch→全部",
+            "enum": ["add_rule", "fix_rule", "rewrite_rule",
+                     "strengthen_rule", "delete_rule", "revert_patch"]},
+          "failure_nature": {
+            "$comment": "本编辑针对的失败性质（与证据簇 failure_nature 一致）：rule_gap=缺规则；rule_incomplete=规则内容不全；rule_conflict=规则冲突；rule_weak=约束弱；rule_harmful=规则有害；non_rule=非规则问题（禁止打技能补丁）；unknown=证据不足（低置信）。rule_conflict/rule_harmful 禁止 patch_strategy=add_rule（禁止只增不减）",
+            "enum": ["rule_gap", "rule_incomplete", "rule_conflict",
+                     "rule_weak", "rule_harmful", "non_rule", "unknown"]},
+          "anchor": {
+            "$comment": "稳定可定位的原文锚点；exact_unique：0 次或多次匹配均拒绝",
+            "type": "string", "minLength": 1
+          },
+          "content": {"type": "string"},
+          "evidence_refs": {
+            "$comment": "本编辑的证据引用；必须闭合到 EvidenceSet 的用例 / 失败簇",
+            "type": "array", "minItems": 1,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "root_cause": {"type": "string"},
+          "hypothesis": {"type": "string"},
+          "risk": {"type": "string"}
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changed_lines", "files", "changed_chars"],
+      "properties": {
+        "changed_lines": {"type": "integer", "minimum": 0},
+        "files": {"type": "integer", "minimum": 1},
+        "changed_chars": {"type": "integer", "minimum": 0}
+      }
+    },
+    "evidence_refs": {
+      "$comment": "提案级证据引用；必须闭合到 EvidenceSet 的用例 / 失败簇",
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "analysis_input_hash": {
+      "$comment": "绑定当前 EvidenceSet.analysis_input_hash；证据集变化则提案过期",
+      "type": "string", "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "proposal_hash": {
+      "$comment": "对去除本字段后的提案做规范化 JSON 哈希（自绑定完整性）",
+      "type": "string", "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "upstream": {"type": "object"}
+  }
+}

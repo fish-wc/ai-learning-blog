@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/compare_result.schema.json",
+  "title": "CompareResult（精简方案 v0.12 §8 阶段 4；唯一写入者 compare.py）",
+  "$comment": "候选与当前版本在某个切分上的配对比较结果：selection 结果驱动 gate 派生事实，holdout 结果驱动 holdout 判定。paired_counts 只在两侧都可归因（都 scored 或都未 scored）时计 wins/losses/ties；任一侧未计分记 unknown。availability_delta 分母 = 全部切分用例（与 normalize.summary.availability_rate 同口径）。compare 不推进状态机；compare 不落盘不同事实的重复产物（幂等：一致跳过、不一致拒绝）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "created_at", "candidate_id",
+    "split", "candidate_skill_hash", "baseline_skill_hash",
+    "baseline_eval", "candidate_eval", "binding", "lint_passed",
+    "infra_failed", "paired_counts", "availability_delta", "scored_coverage",
+    "primary_metric", "usable_rule", "prescreen", "holdout_regressed",
+    "evidence_refs", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "candidate_id": {"type": "string", "pattern": "^cand-[0-9]{4}$"},
+    "split": {"enum": ["selection", "holdout"]},
+    "candidate_skill_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "baseline_skill_hash": {
+      "$comment": "比较时的当前比较对象（run_state.current_skill.skill_hash）",
+      "type": "string", "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "baseline_eval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eval_dir", "eval_dir_hash", "normalized_ref"],
+      "properties": {
+        "eval_dir": {"type": "string", "minLength": 1},
+        "eval_dir_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "normalized_ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "candidate_eval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eval_dir", "eval_dir_hash", "normalized_ref"],
+      "properties": {
+        "eval_dir": {"type": "string", "minLength": 1},
+        "eval_dir_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "normalized_ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "binding": {
+      "$comment": "远程环境实际加载候选哈希的绑定证明：verified=false 门禁只能 blocked",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verified", "proof_ref", "proof_candidate_hash"],
+      "properties": {
+        "verified": {"type": "boolean"},
+        "proof_ref": {"type": ["string", "null"]},
+        "proof_candidate_hash": {"type": ["string", "null"]}
+      }
+    },
+    "lint_passed": {"type": "boolean"},
+    "infra_failed": {
+      "$comment": "任一侧评测含硬基础设施标记（missing_eval_result / eval_result_read_error / invalid_eval_result_json / remote_failed）",
+      "type": "boolean"
+    },
+    "paired_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wins", "losses", "ties", "unknown"],
+      "properties": {
+        "wins": {"type": "integer", "minimum": 0},
+        "losses": {"type": "integer", "minimum": 0},
+        "ties": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0}
+      }
+    },
+    "availability_delta": {"type": "number"},
+    "scored_coverage": {
+      "$comment": "候选侧计分覆盖率（denominator = 全部切分用例）",
+      "type": "number", "minimum": 0, "maximum": 1
+    },
+    "primary_metric": {"type": "string", "minLength": 1},
+    "usable_rule": {"type": "string", "minLength": 1},
+    "prescreen": {
+      "$comment": "门禁预筛（holdout_regressed 视为 null 的硬/软检查）；selection 的 eligible_for_holdout=true 才可进入 holdout",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hard_checks", "accept_checks", "eligible_for_holdout"],
+      "properties": {
+        "hard_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["result", "failed_checks"],
+          "properties": {
+            "result": {"type": "boolean"},
+            "failed_checks": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "accept_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["result", "failed_checks"],
+          "properties": {
+            "result": {"type": "boolean"},
+            "failed_checks": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "eligible_for_holdout": {"type": "boolean"}
+      }
+    },
+    "holdout_regressed": {
+      "$comment": "selection 恒为 null（holdout 未运行）；holdout 切分 = delta<0 或净胜<0",
+      "type": ["boolean", "null"]
+    },
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "upstream": {"type": "object"}
+  }
+}

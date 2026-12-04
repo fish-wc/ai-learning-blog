@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/promotion_receipt.schema.json",
+  "title": "PromotionReceipt（精简方案 v0.12 §8 阶段 5；唯一写入者 stage.py）",
+  "$comment": "受控发布回执：只有人工批准（approval_id）、当前生效哈希未漂移（expected==实际技能目录重算==live_skill）、共享环境锁持有三者齐备才真实写入。写入前对当前生效技能做完整备份（backup_ref），写后重算必须等于候选哈希，否则从备份恢复并阻断。回滚指针是恢复所需的全部材料。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "created_at", "candidate_id",
+    "approval_id", "expected_current_hash", "actual_current_hash",
+    "candidate_skill_hash", "lock_ref", "mode", "applied", "backup_ref",
+    "rollback_pointer", "note", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "candidate_id": {"type": "string", "pattern": "^cand-[0-9]{4}$"},
+    "approval_id": {"type": "string", "minLength": 1},
+    "expected_current_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "actual_current_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "candidate_skill_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "lock_ref": {"type": "string", "minLength": 1},
+    "mode": {
+      "$comment": "applied = 已按备份+写后核验流程真实更新当前生效技能文件",
+      "const": "applied"
+    },
+    "applied": {"const": true},
+    "backup_ref": {
+      "$comment": "发布前当前生效技能的完整备份目录（相对 run 目录，如 staging/<cid>/backup）",
+      "type": "string", "minLength": 1
+    },
+    "rollback_pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backup_ref", "previous_live_hash", "restore"],
+      "properties": {
+        "backup_ref": {"type": "string", "minLength": 1},
+        "previous_live_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "restore": {
+          "$comment": "回滚操作说明（用备份目录内容覆盖当前生效技能根目录）",
+          "type": "string", "minLength": 1
+        }
+      }
+    },
+    "note": {"type": "string", "minLength": 1},
+    "upstream": {"type": "object"}
+  }
+}

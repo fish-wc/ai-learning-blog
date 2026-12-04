@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/run_state.schema.json",
+  "title": "RunState（唯一写入者 runctl.py；精简方案 v0.12 最小闭环）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "created_at", "updated_at",
+    "state", "event_seq", "target_skill", "recipe", "current_skill",
+    "best_skill", "live_skill", "baseline_analysis_eval_id",
+    "artifact_root", "blocking", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "state": {
+      "$comment": "MVP 最小闭环（12 态）；25 状态完整远程编排不纳入 MVP",
+      "enum": [
+        "created", "baseline_frozen", "evidence_ready", "proposal_ready",
+        "candidate_ready", "gated", "holdout_confirmed", "staged", "rejected",
+        "promoted", "blocked", "cancelled"
+      ]
+    },
+    "event_seq": {"type": "integer", "minimum": 0},
+    "target_skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "path"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1}
+      }
+    },
+    "recipe": {"type": "string", "minLength": 1},
+    "current_skill": {
+      "$comment": "当前比较对象（rollout 使用的技能版本）；snapshot 后 = 基线",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["skill_hash", "source", "candidate_id"],
+      "properties": {
+        "skill_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "source": {"enum": ["baseline", "candidate"]},
+        "candidate_id": {"type": ["string", "null"]}
+      }
+    },
+    "best_skill": {
+      "$comment": "选择集最优候选；只有候选通过门禁才更新",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["candidate_id", "skill_hash"],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "skill_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "live_skill": {
+      "$comment": "当前生效版本；只有受控发布后才变化（MVP 只写回执）",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["skill_hash"],
+      "properties": {
+        "skill_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "baseline_analysis_eval_id": {
+      "$comment": "基线 analysis 切分评测目录哈希（analyze collect 时记录）",
+      "type": ["string", "null"]
+    },
+    "artifact_root": {"type": "string", "minLength": 1},
+    "blocking": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["reason", "from_state", "at"],
+      "properties": {
+        "reason": {"type": "string", "minLength": 1},
+        "from_state": {"type": "string", "minLength": 1},
+        "at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "upstream": {"type": "object"}
+  }
+}

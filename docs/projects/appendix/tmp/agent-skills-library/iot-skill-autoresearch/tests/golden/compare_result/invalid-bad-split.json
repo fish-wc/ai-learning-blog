@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "compare.py@0.1.0",
+  "created_at": "2026-10-19T11:00:00+00:00",
+  "candidate_id": "cand-0001",
+  "split": "analysis",
+  "candidate_skill_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "baseline_skill_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "baseline_eval": {
+    "eval_dir": "/tmp/eval_base",
+    "eval_dir_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "normalized_ref": "normalized/analysis_baseline_normalized_eval.json"
+  },
+  "candidate_eval": {
+    "eval_dir": "/tmp/eval_cand",
+    "eval_dir_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "normalized_ref": "normalized/analysis_candidate_normalized_eval.json"
+  },
+  "binding": {"verified": false, "proof_ref": null, "proof_candidate_hash": null},
+  "lint_passed": true,
+  "infra_failed": false,
+  "paired_counts": {"wins": 8, "losses": 2, "ties": 5, "unknown": 1},
+  "availability_delta": 0.375,
+  "scored_coverage": 0.9375,
+  "primary_metric": "availability_rate",
+  "usable_rule": "score_gte_3",
+  "prescreen": {
+    "hard_checks": {"result": true, "failed_checks": []},
+    "accept_checks": {"result": true, "failed_checks": []},
+    "eligible_for_holdout": true
+  },
+  "holdout_regressed": null,
+  "evidence_refs": [],
+  "upstream": {}
+}

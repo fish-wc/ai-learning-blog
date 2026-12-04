@@ -1,0 +1,110 @@
+# agent-eval-pipeline 默认参数
+# 用户可直接修改本文件，所有字段都会作为下次提交的默认值
+# 每次触发 skill 时，agent 会先打印本配置，请你确认再提交
+
+# === AgentEval 平台 ===
+platform:
+  url: "http://agent-eval.ai.srv/#/runs/new/agent"
+
+# === MCP(agent-eval-mcp,混合架构)===
+# 提交(create_eval_task)+监控(get_task)+数据集发现(get_available_datasets)走 MCP;
+# 仅最终导出 zip 下载走 CDP(scripts/download_extract.py,因 MCP get_eval_task_result 对已完成任务 500)。
+# 凭证(url/token)优先从 ~/.claude.json 的 mcpServers.agent-eval-mcp 读取(`claude mcp add` 写入处,单一源);
+# 也可用 env AGENT_EVAL_MCP_URL / AGENT_EVAL_TOKEN 覆盖,或在此填 mcp.url / mcp.token。
+mcp:
+  create_user: "chenlin6"     # get_task 按 create_user 过滤本人任务(平台共享,缩小范围);他人使用请改
+  concurrency: 5              # create_eval_task 的 agent_config.concurrency
+
+# === 第 1 步：数据集 ===
+# id: 数字（在页面上 hover 选项可看到；submit_eval.py 也接受 name 模糊匹配）
+# 常用数据集参考：
+#   317: [上线]IoT意向性精简70条 (70 条)        ← 默认
+#   318: [上线]IoT查询类精简30条 (20 条)
+#   319: [上线]IoT大盘精简10条 (10 条)
+dataset:
+  id: 317
+  name: "[上线]IoT意向性精简70条"
+
+# === 第 2 步：Agent ===
+# key: 内部 key，对应 MCP create_eval_task 的 agent_type
+# 常用 Agent 参考：
+#   xiaoaiclaw:   XA4.1慢系统          ← 默认
+#   xiaoaiclaw_skill: 小爱skill评测（需 run.skill_env_id）
+#   xiaoainlp:    XA4.1全链路
+#   claudecode:   Claude Code
+#   openclaw:     OpenClaw
+#   miclaw:       MiClaw
+agent:
+  key: "xiaoaiclaw"
+  display: "XA4.1慢系统"
+
+# === 评分器（可多个；MCP create_eval_task 的 evaluators[].name 直接用此名）===
+# 这些名称本身就是平台合法 evaluator name(EVALUATOR_DISPLAY_NAMES 的 key),无需显示名→内部名映射。
+# 常用 IoT 评分器：
+#   [正式上线]IOT_意向性        意向性(E2E)
+#   [正式上线]IOT_查询类        查询类(E2E)
+#   [正式上线]IOT_基础功能      基础功能(E2E)
+#   IoT意向性评测-E2E / IoT查询类评测-E2E / IoT基础功能评测-E2E
+#   claw_iot_annotation_check / claw_iot_status_check / claw_iot_annotation_check_easy  (内部名)
+evaluators:
+  - "[正式上线]IOT_意向性"
+
+# === 运行参数(MCP create_eval_task 的 model_id / agent_config)===
+run:
+  name: ""                       # 运行名；空 = 自动生成
+  uid_mode: "manual"               # auto | manual
+  uid_count: 3                   # 自动分配 UID 数量
+  mask_uid: "188002227738067286||241140628368860390||242356994533727782||240637321141908299||240637328022217621||240763153579485232||240888993833744047||241014826676421470||240595399626029963"
+  model: "mify/xiaomi/mimo-v2.5"
+  env: "ptr"                    # ptr | p4t | prev
+  device: "soundbox_with_screen" # phone | car | glasses | tv | soundbox_with_screen | iot_camera
+  pass_threshold: 0.8
+  skill_env_id: ""              # skill 环境ID（eval-xxx）；agent.key=xiaoaiclaw_skill 时必填
+                                # = skill 管理平台 publish_version_to_env 返回的 envId
+                                # → agent_config.skillOverrideId（缺省平台报「小爱skill评测必须提供 skillOverrideId」）
+
+# === 高级选项 ===
+advanced:
+  auto_attribution: false        # 归因（每条轨迹分析错误所在阶段+子类型+责任方）；开 = 慢但更细
+  stability_test: false          # 稳定性测试（每个 case 跑 3 次）；开 = 3x 耗时
+
+# === 提交后处理（监控完成 → 导出 → 解压 → 分析）===
+# 混合架构:监控走 MCP(monitor.py),导出走 CDP(download_extract.py)。
+post_submit:
+  enabled: true                  # 是否启用完整后处理；false = 只提交不后处理
+  download_dir: "~/ai/AgentLoopEval/evaluation_runs"   # 浏览器下载目录（zip 落到这）
+  extract_dir: "~/ai/AgentLoopEval/evaluation_runs"    # 解压目录（解压后所有数据.csv 在这）
+  auto_analyze: true             # 解压完成后自动调 analyze-xiaoaiclaw-eval-results
+  analyze_skill: "analyze-xiaoaiclaw-eval-results"  # 调用的分析 skill 名
+  monitor_interval: 300           # 监控轮询间隔（秒）
+
+# === 批量提交（串行；按列表顺序一个接一个跑，可配不同数据集/Agent/评分器）===
+# 用法：python3 scripts/batch_submit.py [--no-confirm] [--only 1,3] [--skip-analyze]
+# 每项 task 可覆盖 dataset / agent / evaluators / run / advanced，不填的字段用上面默认。
+batch:
+  enabled: true                 # 默认关闭；要批量跑时改成 true
+  fail_fast: false               # 任一 task 失败是否立即停；false = 继续下一个
+  tasks:
+    # 示例 1: 默认配置（不写任何字段就复用上面所有默认）
+    - name: "[上线]IoT意向性精简70条"
+      dataset:
+        id: 317
+        name: "[上线]IoT意向性精简70条"
+      evaluators:
+        - "[正式上线]IOT_意向性"
+    # 示例 2: 换数据集和 Agent
+    - name: "[上线]IoT查询类精简20条"
+      dataset:
+        id: 318
+        name: "[上线]IoT查询类精简20条"
+      evaluators:
+        - "[正式上线]IOT_查询类"
+    # 示例 3: 跑稳定性测试
+    - name: "[上线]IoT大盘精简10条"
+      dataset:
+        id: 319
+        name: "[上线]IoT大盘精简10条"
+      evaluators:
+        - "[正式上线]IOT_基础功能"
+      advanced:
+        stability_test: false

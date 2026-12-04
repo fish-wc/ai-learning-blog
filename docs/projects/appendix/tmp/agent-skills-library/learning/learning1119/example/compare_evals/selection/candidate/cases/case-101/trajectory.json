@@ -1,0 +1,51 @@
+{
+  "trajectory": [
+    {
+      "role": "user",
+      "content": "打开书房的灯"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "toolCall",
+          "id": "call-1",
+          "name": "miot_control",
+          "arguments": "{\"uid\":\"demo-user\",\"siid\":3,\"piid\":1,\"value\":true}"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "call-1",
+      "toolName": "miot_control",
+      "isError": true
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "toolCall",
+          "id": "call-2",
+          "name": "miot_control",
+          "arguments": "{\"uid\":\"demo-user\",\"siid\":3,\"piid\":1,\"value\":1}"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "call-2",
+      "toolName": "miot_control",
+      "isError": false
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "已为你打开书房的灯。"
+        }
+      ]
+    }
+  ]
+}

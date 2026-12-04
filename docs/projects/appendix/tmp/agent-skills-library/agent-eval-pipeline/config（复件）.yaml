@@ -1,0 +1,107 @@
+# agent-eval-pipeline 默认参数
+# 用户可直接修改本文件，所有字段都会作为下次提交的默认值
+# 每次触发 skill 时，agent 会先打印本配置，请你确认再提交
+
+# === AgentEval 平台 ===
+platform:
+  url: "http://agent-eval.ai.srv/#/runs/new/agent"
+
+# === 第 1 步：数据集 ===
+# id: 数字（在页面上 hover 选项可看到；submit_eval.py 也接受 name 模糊匹配）
+# 常用数据集参考：
+#   317: [上线]IoT意向性精简70条 (70 条)        ← 默认
+#   318: [上线]IoT查询类精简30条 (20 条)
+#   319: [上线]IoT大盘精简10条 (10 条)
+#   320: [上线]IoT精简100集合 (100 条)
+#   255: [上线]iot状态检查集20260606（100条）
+#   257: [上线]iot场景评测集20260606（348条）
+#   256: [上线]iot大盘集20260606（50条）
+#   multi_operate_247: multi_operate_247_platform_Prefix_617 (247 条)
+dataset:
+  # id: 255
+  # name: "[上线]iot状态检查集20260606"
+  # id: 256
+  # name: "[上线]iot大盘集20260606"
+  id: 257
+  name: "[上线]iot场景评测集20260606"
+
+# === 第 2 步：Agent ===
+# key: 内部 key，对应页面 selectWizardAgent(...)
+# 常用 Agent 参考：
+#   xiaoaiclaw:   XA4.1慢系统          ← 默认
+#   xiaoainlp:    XA4.1全链路
+#   claudecode:   Claude Code
+#   openclaw:     OpenClaw
+#   miclaw:       MiClaw
+agent:
+  key: "xiaoaiclaw"
+  display: "XA4.1慢系统"
+
+# === 第 3 步：评分器（可多个；启动时会先清空页面上已选的）===
+# 常用 IoT 评分器：
+#   IoT意向性评测-E2E        mify_workflow, 完成度
+#   IoT查询类评测-E2E        mify_workflow, 完成度
+#   IoT基础功能评测-E2E      mify_workflow, 完成度
+#   IoT多轮评测器            mify_workflow, 完成度
+#   claw_iot_annotation_check         rule+llm
+#   claw_iot_status_check             llm
+#   claw_iot_annotation_check_easy
+evaluators:
+  # - "IoT意向性评测-E2E"
+  # - "claw_iot_annotation_check_easy"
+  - "claw_iot_annotation_check"
+
+# === 第 3 步：运行参数 ===
+run:
+  name: ""                       # 运行名；空 = 自动生成
+  uid_mode: "manual"               # auto | manual
+  uid_count: 3                   # 自动分配 UID 数量
+  mask_uid: "389199757979299294||715205969566491864||320130215497261445"                   # 手动指定时填
+  model: "mify/xiaomi/mimo-v2.5"
+  env: "ptr"                    # ptr | p4t | prev
+  device: "soundbox_with_screen" # phone | car | glasses | tv | soundbox_with_screen | iot_camera
+  pass_threshold: 0.8
+
+# === 高级选项 ===
+advanced:
+  auto_attribution: false        # 归因（每条轨迹分析错误所在阶段+子类型+责任方）；开 = 慢但更细
+  stability_test: false          # 稳定性测试（每个 case 跑 3 次）；开 = 3x 耗时
+
+# === 提交后处理（监控完成 → 导出 → 解压 → 分析）===
+post_submit:
+  enabled: true                  # 是否启用完整后处理；false = 只提交不后处理
+  download_dir: "~/ai/AgentLoopEval/evaluation_runs"   # 浏览器下载目录（zip 落到这）
+  extract_dir: "~/ai/AgentLoopEval/evaluation_runs"    # 解压目录（解压后所有数据.csv 在这）
+  auto_analyze: true             # 解压完成后自动调 analyze-iot-eval-results
+  analyze_skill: "analyze-iot-eval-results"  # 调用的分析 skill 名
+  monitor_interval: 300           # 监控轮询间隔（秒）
+
+# === 批量提交（串行；按列表顺序一个接一个跑，可配不同数据集/Agent/评分器）===
+# 用法：python3 scripts/batch_submit.py [--no-confirm] [--only 1,3] [--skip-analyze]
+# 每项 task 可覆盖 dataset / agent / evaluators / run / advanced，不填的字段用上面默认。
+batch:
+  enabled: false                 # 默认关闭；要批量跑时改成 true
+  fail_fast: false               # 任一 task 失败是否立即停；false = 继续下一个
+  tasks:
+    # 示例 1: 默认配置（不写任何字段就复用上面所有默认）
+    - name: "IoT意向性-xiaoaiclaw"
+    # 示例 2: 换数据集和 Agent
+    - name: "IoT查询类-openclaw"
+      dataset:
+        id: 318
+        name: "[上线]IoT查询类精简30条"
+      agent:
+        key: "openclaw"
+        display: "OpenClaw"
+      evaluators:
+        - "IoT查询类评测-E2E"
+    # 示例 3: 跑稳定性测试
+    - name: "IoT基础功能-稳定性"
+      dataset:
+        id: 320
+        name: "[上线]IoT精简100集合"
+      evaluators:
+        - "IoT基础功能评测-E2E"
+        - "claw_iot_status_check"
+      advanced:
+        stability_test: false

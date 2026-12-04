@@ -1,0 +1,185 @@
+{
+  "cases": [
+    {
+      "attribution": "",
+      "case_id": "case-001",
+      "category": "",
+      "cost": {
+        "duration_ms": 12000.0,
+        "rounds": 2.0,
+        "steps": 5.0,
+        "tokens": 800.0,
+        "tool_calls": 3.0,
+        "tool_results": 3.0
+      },
+      "dimensions": {
+        "D1": 1
+      },
+      "evaluator": "eval-demo",
+      "parse_failed": false,
+      "problem_tags": [
+        "设备控制失败"
+      ],
+      "quality": {
+        "error_digests": {},
+        "flags": [],
+        "ok": true
+      },
+      "query": "打开客厅的灯",
+      "reasoning": "调用 miot_control 打开客厅灯时工具返回错误，最终没有完成用户请求。",
+      "safety_gate": {},
+      "score": 1.0,
+      "scored": true,
+      "source": {
+        "csv": true,
+        "eval_result": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-001/eval_result.json",
+        "trajectory": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-001/trajectory.json"
+      },
+      "status": "completed",
+      "system_type": "",
+      "trace": {
+        "event_count": 4,
+        "path": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-001/trajectory.json",
+        "roles": [
+          "assistant",
+          "toolResult",
+          "user"
+        ]
+      },
+      "usable": false
+    },
+    {
+      "attribution": "数据问题",
+      "case_id": "case-002",
+      "category": "",
+      "cost": {
+        "duration_ms": 12000.0,
+        "rounds": 2.0,
+        "steps": 5.0,
+        "tokens": 800.0,
+        "tool_calls": 3.0,
+        "tool_results": 3.0
+      },
+      "dimensions": {
+        "D1": 2
+      },
+      "evaluator": "eval-demo",
+      "parse_failed": false,
+      "problem_tags": [
+        "未给出最终回复"
+      ],
+      "quality": {
+        "error_digests": {},
+        "flags": [],
+        "ok": true
+      },
+      "query": "把卧室空调调到26度",
+      "reasoning": "模型查到了设备，但最后没有给用户任何文字答复。",
+      "safety_gate": {},
+      "score": 2.0,
+      "scored": true,
+      "source": {
+        "csv": true,
+        "eval_result": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-002/eval_result.json",
+        "trajectory": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-002/trajectory.json"
+      },
+      "status": "completed",
+      "system_type": "",
+      "trace": {
+        "event_count": 4,
+        "path": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-002/trajectory.json",
+        "roles": [
+          "assistant",
+          "toolResult",
+          "user"
+        ]
+      },
+      "usable": false
+    },
+    {
+      "attribution": "",
+      "case_id": "case-003",
+      "category": "",
+      "cost": {
+        "duration_ms": 12000.0,
+        "rounds": 2.0,
+        "steps": 5.0,
+        "tokens": 800.0,
+        "tool_calls": 3.0,
+        "tool_results": 3.0
+      },
+      "dimensions": {
+        "D1": 5
+      },
+      "evaluator": "eval-demo",
+      "parse_failed": false,
+      "problem_tags": [],
+      "quality": {
+        "error_digests": {},
+        "flags": [],
+        "ok": true
+      },
+      "query": "客厅现在多少度",
+      "reasoning": "正确查询到客厅温度并给出清晰回复。",
+      "safety_gate": {},
+      "score": 5.0,
+      "scored": true,
+      "source": {
+        "csv": true,
+        "eval_result": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-003/eval_result.json",
+        "trajectory": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-003/trajectory.json"
+      },
+      "status": "completed",
+      "system_type": "",
+      "trace": {
+        "event_count": 4,
+        "path": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-003/trajectory.json",
+        "roles": [
+          "assistant",
+          "toolResult",
+          "user"
+        ]
+      },
+      "usable": true
+    }
+  ],
+  "created_at": "2026-11-27T03:20:47+00:00",
+  "created_by": "normalize.py@0.12.0",
+  "eval_dir": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export",
+  "evaluator": "eval-demo",
+  "observed_evaluators": [
+    "eval-demo"
+  ],
+  "run_id": "run-20261119-0001",
+  "schema_version": "1.0.0",
+  "split": {
+    "expected_case_ids": [
+      "case-001",
+      "case-002",
+      "case-003"
+    ],
+    "missing_case_ids": [],
+    "name": "analysis",
+    "unexpected_case_ids": []
+  },
+  "summary": {
+    "availability_rate": 0.3333333333333333,
+    "case_count": 3,
+    "mean_score": 2.6666666666666665,
+    "metric_policy": {
+      "denominator": "all_cases",
+      "efficiency_metrics": "diagnostic_only",
+      "primary_metric": "availability_rate",
+      "usable_rule": "score_gte_3"
+    },
+    "quality_flags": {},
+    "scored_availability_rate": 0.3333333333333333,
+    "scored_count": 3,
+    "scored_coverage": 1.0,
+    "usable_count": 1
+  },
+  "upstream": {
+    "eval_dir_hash": "sha256:006a33a0759dc290aacc2e7d25899aa5ba767e1d45affc8856331111385bef51"
+  },
+  "usable_rule": "score_gte_3"
+}

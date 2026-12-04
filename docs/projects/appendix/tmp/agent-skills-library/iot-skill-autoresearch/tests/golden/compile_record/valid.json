@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "compile.py@0.1.0",
+  "created_at": "2026-10-19T10:30:00+00:00",
+  "candidate_id": "cand-0001",
+  "proposal_ref": "proposals/cand-0001/edit_proposal.json",
+  "proposal_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "parent_skill_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "candidate_skill_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "edits_applied": 2,
+  "budget": {"changed_lines": 6, "files": 2, "changed_chars": 120},
+  "diff_ref": "skill.diff",
+  "diff_text_ref": "skill_diff_text.md",
+  "lint_report_ref": "lint_report.json",
+  "lint_ok": true,
+  "upstream": {}
+}

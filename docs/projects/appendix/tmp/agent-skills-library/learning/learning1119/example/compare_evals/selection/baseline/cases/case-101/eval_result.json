@@ -1,0 +1,10 @@
+{
+  "result": {
+    "criteria": {
+      "eval-demo": {
+        "explanation": "{\"data\": {\"outputs\": {\"dimension_scores\": {\"D1\": 1}, \"problem_tags\": [\"设备控制失败\"], \"reasoning\": \"调用 miot_control 打开书房灯时工具返回错误，Agent 直接宣告失败，未尝试补救。\", \"attribution_node\": \"\", \"category_used\": \"\", \"system_type_used\": \"\", \"safety_gate\": {}, \"parse_failed\": false}}}"
+      }
+    },
+    "final_score": 1
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "project": {
+    "name": "learning-demo",
+    "target_skill": "/home/zzy/code/agent-skills-library/learning/learning1119/example/target-skill/iot-demo",
+    "artifact_root": "/home/zzy/code/agent-skills-library/learning/learning1119/example/runs"
+  },
+  "evaluation": {
+    "recipe": "recipe-demo",
+    "evaluator": "eval-demo",
+    "publish_env": "iot-preview",
+    "eval_env": "iot-eval",
+    "publish_delegate": "claw-iot-deploy",
+    "evaluation_delegate": "agent-eval-pipeline"
+  },
+  "splits": {
+    "analysis": "ref-a",
+    "selection": "ref-s",
+    "holdout": "ref-h"
+  },
+  "metrics": {
+    "primary": "availability_rate",
+    "usable_rule": "score_gte_3"
+  },
+  "optimization": {
+    "max_edits_per_candidate": 4,
+    "max_changed_chars": 12000,
+    "allow_full_rewrite": false
+  },
+  "analysis": {
+    "reflect_on_success": false
+  },
+  "gate": {
+    "min_scored_coverage": 0.9,
+    "min_availability_delta": 0.0,
+    "min_paired_net_wins": 1,
+    "block_on_infra_failure": true
+  }
+}

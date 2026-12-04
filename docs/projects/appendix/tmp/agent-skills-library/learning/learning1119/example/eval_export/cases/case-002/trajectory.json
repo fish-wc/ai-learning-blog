@@ -1,0 +1,14 @@
+{
+  "trajectory": [
+    {"role": "user", "content": "把卧室空调调到26度"},
+    {"role": "assistant", "content": [
+      {"type": "toolCall", "id": "call-1", "name": "miot_query",
+       "arguments": "{\"room\":\"卧室\",\"device\":\"空调\"}"}
+    ]},
+    {"role": "toolResult", "toolCallId": "call-1", "toolName": "miot_query",
+     "isError": false},
+    {"role": "assistant", "content": [
+      {"type": "thinking", "text": "查到设备了，应该可以直接调温度。"}
+    ]}
+  ]
+}

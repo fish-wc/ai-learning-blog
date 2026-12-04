@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/evidence_set.schema.json",
+  "title": "EvidenceSet（唯一写入者 analyze collect；只读分析的正式产物，阶段 2）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "created_at", "split",
+    "eval_dir", "eval_dir_hash", "normalized_ref", "analysis_input_hash",
+    "analysis_draft_hash", "evaluator", "reflect_on_success",
+    "unknown_on_missing_evidence", "max_trace_events_per_case",
+    "layer_summary", "clusters", "cases", "skill_sections", "summary",
+    "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "split": {
+      "$comment": "v0.12：阶段 2 只读取 analysis 切分（不读取 selection / holdout 结果）",
+      "enum": ["analysis"]
+    },
+    "eval_dir": {"type": "string", "minLength": 1},
+    "eval_dir_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "normalized_ref": {"type": "string", "minLength": 1},
+    "analysis_input_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "analysis_draft_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "evaluator": {"type": "string", "minLength": 1},
+    "reflect_on_success": {"type": "boolean"},
+    "unknown_on_missing_evidence": {"type": "boolean"},
+    "max_trace_events_per_case": {"type": "integer", "minimum": 1},
+    "layer_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluator", "tool", "orchestration", "final_reply",
+                   "infrastructure", "none", "unknown"],
+      "properties": {
+        "evaluator": {"type": "integer", "minimum": 0},
+        "tool": {"type": "integer", "minimum": 0},
+        "orchestration": {"type": "integer", "minimum": 0},
+        "final_reply": {"type": "integer", "minimum": 0},
+        "infrastructure": {"type": "integer", "minimum": 0},
+        "none": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0}
+      }
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cluster_id", "source", "layer", "key", "case_count",
+                     "case_ids", "scored_count", "mean_score", "example_refs",
+                     "representative_reasoning", "summary", "confidence",
+                     "section_mapping"],
+        "properties": {
+          "cluster_id": {"type": "string", "minLength": 1},
+          "source": {"enum": ["analysis_draft", "deterministic_fallback"]},
+          "layer": {"enum": ["evaluator", "tool", "orchestration",
+                             "final_reply", "infrastructure", "unknown"]},
+          "key": {"type": "string", "minLength": 1},
+          "case_count": {"type": "integer", "minimum": 1},
+          "case_ids": {"type": "array", "minItems": 1,
+                       "items": {"type": "string", "minLength": 1}},
+          "scored_count": {"type": "integer", "minimum": 0},
+          "mean_score": {"type": ["number", "null"]},
+          "example_refs": {"type": "array",
+                           "items": {"type": "string", "minLength": 1}},
+          "representative_reasoning": {"type": "string"},
+          "summary": {"type": "string"},
+          "confidence": {"enum": ["high", "medium", "low", null]},
+          "failure_nature": {
+            "$comment": "可选：由 analysis_draft patterns 传播的失败性质（rule_gap/rule_incomplete/rule_conflict/rule_weak/rule_harmful/non_rule/unknown）；propose 据此核对 EditProposal 编辑的 failure_nature。缺省视为未定性（不参与核对）",
+            "enum": ["rule_gap", "rule_incomplete", "rule_conflict",
+                     "rule_weak", "rule_harmful", "non_rule", "unknown"]},
+          "recommended_actions": {
+            "$comment": "可选：由 analysis_draft patterns 传播的建议补丁策略（add_rule/fix_rule/rewrite_rule/strengthen_rule/delete_rule/revert_patch）",
+            "type": "array",
+            "items": {"enum": ["add_rule", "fix_rule", "rewrite_rule",
+                               "strengthen_rule", "delete_rule",
+                               "revert_patch"]}},
+          "section_mapping": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "refs", "reason"],
+            "properties": {
+              "status": {"enum": ["mapped", "unknown"]},
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["skill", "path", "title", "line", "relation",
+                               "confidence", "evidence_refs"],
+                  "properties": {
+                    "skill": {"type": "string", "minLength": 1},
+                    "path": {"type": "string", "minLength": 1},
+                    "title": {"type": "string", "minLength": 1},
+                    "line": {"type": "integer", "minimum": 1},
+                    "relation": {"type": "string", "minLength": 1},
+                    "confidence": {"enum": ["high", "medium", "low"]},
+                    "evidence_refs": {"type": "array", "minItems": 1,
+                                      "items": {"type": "string", "minLength": 1}}
+                  }
+                }
+              },
+              "reason": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "score", "scored", "usable", "layer",
+                     "layer_source", "layer_confidence", "evidence_quality",
+                     "eligible_for_reflection", "signals", "quality_flags",
+                     "unknown_reasons", "attribution_node", "problem_tags",
+                     "defects", "conflicts", "pattern_ids", "section_mapping",
+                     "evidence_refs", "trace", "reasoning"],
+        "properties": {
+          "case_id": {"type": "string", "minLength": 1},
+          "score": {"type": ["number", "null"]},
+          "scored": {"type": "boolean"},
+          "usable": {"type": "boolean"},
+          "layer": {"enum": ["evaluator", "tool", "orchestration",
+                             "final_reply", "infrastructure", "none",
+                             "unknown"]},
+          "layer_source": {"enum": ["quality_flags", "trace_signals",
+                                    "no_failure_signals",
+                                    "unknown_on_missing_evidence",
+                                    "analysis_draft"]},
+          "layer_confidence": {"enum": ["high", "medium", "low"]},
+          "evidence_quality": {"enum": ["complete", "degraded", "insufficient"]},
+          "eligible_for_reflection": {"type": "boolean"},
+          "signals": {"type": "array",
+                      "items": {"type": "string", "minLength": 1}},
+          "quality_flags": {"type": "array",
+                            "items": {"type": "string", "minLength": 1}},
+          "unknown_reasons": {"type": "array",
+                              "items": {"type": "string", "minLength": 1}},
+          "attribution_node": {"type": ["string", "null"]},
+          "problem_tags": {"type": "array",
+                           "items": {"type": "string", "minLength": 1}},
+          "defects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["statement", "layer", "confidence", "evidence_refs"],
+              "properties": {
+                "statement": {"type": "string", "minLength": 1},
+                "layer": {"enum": ["evaluator", "tool", "orchestration",
+                                   "final_reply", "infrastructure", "unknown"]},
+                "confidence": {"enum": ["high", "medium", "low"]},
+                "evidence_refs": {"type": "array", "minItems": 1,
+                                  "items": {"type": "string", "minLength": 1}}
+              }
+            }
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["field", "deterministic", "draft", "resolution"],
+              "properties": {
+                "field": {"type": "string", "minLength": 1},
+                "deterministic": {"type": "string", "minLength": 1},
+                "draft": {"type": "string", "minLength": 1},
+                "resolution": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "pattern_ids": {"type": "array",
+                          "items": {"type": "string", "minLength": 1}},
+          "section_mapping": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "refs", "reason"],
+            "properties": {
+              "status": {"enum": ["mapped", "unknown"]},
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["skill", "path", "title", "line", "relation",
+                               "confidence", "evidence_refs"],
+                  "properties": {
+                    "skill": {"type": "string", "minLength": 1},
+                    "path": {"type": "string", "minLength": 1},
+                    "title": {"type": "string", "minLength": 1},
+                    "line": {"type": "integer", "minimum": 1},
+                    "relation": {"type": "string", "minLength": 1},
+                    "confidence": {"enum": ["high", "medium", "low"]},
+                    "evidence_refs": {"type": "array", "minItems": 1,
+                                      "items": {"type": "string", "minLength": 1}}
+                  }
+                }
+              },
+              "reason": {"type": "string"}
+            }
+          },
+          "evidence_refs": {"type": "array", "minItems": 1,
+                            "items": {"type": "string", "minLength": 1}},
+          "reasoning": {"type": "string"},
+          "trace": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "event_count", "truncated",
+                         "tool_call_count", "tool_error_count", "tool_errors",
+                         "orphan_tool_results", "repeated_tool_calls",
+                         "final_reply_present", "read_target_skill"],
+            "properties": {
+              "path": {"type": "string"},
+              "event_count": {"type": "integer", "minimum": 0},
+              "truncated": {"type": "boolean"},
+              "tool_call_count": {"type": "integer", "minimum": 0},
+              "tool_error_count": {"type": "integer", "minimum": 0},
+              "tool_errors": {"type": "array",
+                              "items": {"type": "string", "minLength": 1}},
+              "orphan_tool_results": {"type": "integer", "minimum": 0},
+              "repeated_tool_calls": {"type": "integer", "minimum": 0},
+              "final_reply_present": {"type": "boolean"},
+              "read_target_skill": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "skill_sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill", "path", "title", "line"],
+        "properties": {
+          "skill": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "line": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_count", "scored_count", "usable_count",
+                   "eligible_for_reflection_count", "failing_count",
+                   "unknown_count", "cluster_count"],
+      "properties": {
+        "case_count": {"type": "integer", "minimum": 1},
+        "scored_count": {"type": "integer", "minimum": 0},
+        "usable_count": {"type": "integer", "minimum": 0},
+        "eligible_for_reflection_count": {"type": "integer", "minimum": 0},
+        "failing_count": {"type": "integer", "minimum": 0},
+        "unknown_count": {"type": "integer", "minimum": 0},
+        "cluster_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eval_dir_hash", "normalized_eval_hash",
+                   "split_manifest_hash", "skill_manifest_hashes",
+                   "skill_hashes"],
+      "properties": {
+        "eval_dir_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "normalized_eval_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "split_manifest_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "skill_manifest_hashes": {
+          "$comment": "技能名 → 清单内容哈希；键集经语义校验与配置目标技能一致",
+          "type": "object"
+        },
+        "skill_hashes": {
+          "$comment": "技能名 → 聚合 skill_hash；键集经语义校验与配置目标技能一致",
+          "type": "object"
+        }
+      }
+    }
+  }
+}

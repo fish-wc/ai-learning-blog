@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261020-0001",
+  "created_by": "analyze.py@0.1.0",
+  "created_at": "2026-10-20T00:00:00+00:00",
+  "split": "analysis",
+  "eval_dir": "/tmp/eval_export",
+  "eval_dir_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "normalized_ref": "/tmp/runs/run-20261020-0001/normalized/baseline_normalized_eval.json",
+  "normalized_eval_hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+  "evaluator": "eval-demo",
+  "reflect_on_success": false,
+  "unknown_on_missing_evidence": true,
+  "max_trace_events_per_case": 200,
+  "analysis_input_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "upstream": {
+    "eval_dir_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "normalized_eval_hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "split_manifest_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "skill_manifest_hashes": {
+      "iot-demo": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    "skill_hashes": {
+      "iot-demo": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  },
+  "skill_sections": [
+    {
+      "skill": "iot-demo",
+      "path": "SKILL.md",
+      "title": "触发条件",
+      "line": 12
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "case-002",
+      "score": 2.0,
+      "scored": true,
+      "usable": false,
+      "deterministic_layer": "skill_rule_gap",
+      "layer_source": "unknown_on_missing_evidence",
+      "signals": [],
+      "unknown_reasons": [
+        "low_score_without_deterministic_evidence"
+      ],
+      "quality_flags": [],
+      "evidence_quality": "complete",
+      "eligible_for_reflection": true,
+      "attribution_node": null,
+      "problem_tags": [],
+      "reasoning": "工具选择错误：应调用 B 工具而不是 A 工具",
+      "trace": {
+        "path": "/tmp/eval_export/cases/case-002/trajectory.json",
+        "event_count": 8,
+        "truncated": false,
+        "tool_call_count": 3,
+        "tool_error_count": 0,
+        "tool_errors": [],
+        "orphan_tool_results": 0,
+        "repeated_tool_calls": 0,
+        "final_reply_present": true,
+        "read_target_skill": true
+      },
+      "evidence_refs": [
+        "case-002",
+        "case-002#evaluator-reasoning",
+        "case-002#tool-calls:3"
+      ]
+    }
+  ],
+  "summary": {
+    "case_count": 1,
+    "scored_count": 1,
+    "usable_count": 0,
+    "eligible_for_reflection_count": 1,
+    "deterministic_layer_summary": {
+      "evaluator": 0,
+      "tool": 0,
+      "orchestration": 0,
+      "final_reply": 0,
+      "infrastructure": 0,
+      "none": 0,
+      "unknown": 1
+    }
+  }
+}

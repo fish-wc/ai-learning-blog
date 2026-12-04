@@ -1,0 +1,53 @@
+{
+  "skill_name": "miot_spec_finder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我查一下空调的协议规格定义，我想知道都有哪些属性可以控制",
+      "expected_output": "调用 get_spec_meta air-conditioner 查询空调品类的规格元数据，返回所有属性定义",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "查一下这个URN的设备详情：urn:miot-spec-v2:device:light:0000A001:philips-bulb:1",
+      "expected_output": "调用 get_instance 查询该URN的设备实例信息，返回完整的设备规格",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "我想知道米家哪些空调支持防直吹功能，帮我找一下",
+      "expected_output": "先调用 get_spec_meta air-conditioner 确认防直吹相关属性（un-straight-blowing 或 wind-direction），再调用 find_devices 查找支持该属性的空调设备",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "灯光设备都支持哪些颜色控制属性？能给我看看light品类的spec吗",
+      "expected_output": "调用 get_spec_meta light 查询灯光品类的协议，展示color、color-temperature等颜色相关属性",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "找一下支持扫地和拖地功能的扫地机型号",
+      "expected_output": "调用 find_devices 查找vacuum品类中同时包含sweep和mop相关属性的设备型号",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "查看一下电视的miot协议定义",
+      "expected_output": "调用 get_spec_meta television 查询电视品类的规格协议",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "窗帘都有哪些可以控制的属性？motor-control属性是干什么的",
+      "expected_output": "调用 get_spec_meta curtain 查询窗帘品类协议，解释motor-control等属性的作用",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "有支持湿度控制的加湿器型号吗？给我找几个",
+      "expected_output": "调用 find_devices --properties target-humidity --category humidifier 查找支持目标湿度设置的加湿器",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iot-skill-autoresearch/gate_decision.schema.json",
+  "title": "GateDecision（精简方案 v0.12；唯一写入者 gate.py；禁止覆盖已有不同哈希的正式决策）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_by", "decided_at", "candidate_id",
+    "candidate_skill_hash", "action", "hard_checks", "accept_checks",
+    "paired_counts", "availability_delta", "scored_coverage",
+    "holdout_regressed", "thresholds_used", "reason", "evidence_refs", "upstream"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^run-[0-9]{8}-[0-9]{4}$"},
+    "created_by": {"type": "string", "minLength": 1},
+    "decided_at": {"type": "string", "format": "date-time"},
+    "candidate_id": {"type": "string", "minLength": 1},
+    "candidate_skill_hash": {
+      "$comment": "候选技能聚合哈希；编译失败等无候选产物时为 null",
+      "type": ["string", "null"]
+    },
+    "action": {
+      "$comment": "v0.12 三类机器 action：accept（selection 严格改善且 holdout 非退化）/ reject（业务结论不通过）/ blocked（证据或环境不完整）",
+      "enum": ["accept", "reject", "blocked"]
+    },
+    "hard_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "failed_checks"],
+      "properties": {
+        "result": {"type": "boolean"},
+        "failed_checks": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "accept_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "failed_checks"],
+      "properties": {
+        "result": {"type": "boolean"},
+        "failed_checks": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "paired_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wins", "losses", "ties", "unknown"],
+      "properties": {
+        "wins": {"type": "integer", "minimum": 0},
+        "losses": {"type": "integer", "minimum": 0},
+        "ties": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0}
+      }
+    },
+    "availability_delta": {"type": "number"},
+    "scored_coverage": {"type": "number", "minimum": 0, "maximum": 1},
+    "holdout_regressed": {
+      "$comment": "null = holdout 未运行（selection 资格不满足时不得运行 holdout）",
+      "type": ["boolean", "null"]
+    },
+    "thresholds_used": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_scored_coverage", "min_availability_delta",
+                   "min_paired_net_wins", "block_on_infra_failure"],
+      "properties": {
+        "min_scored_coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "min_availability_delta": {"type": "number"},
+        "min_paired_net_wins": {"type": "integer", "minimum": 0},
+        "block_on_infra_failure": {"type": "boolean"}
+      }
+    },
+    "reason": {"type": "string", "minLength": 1},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "upstream": {"type": "object"}
+  }
+}

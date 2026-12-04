@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261020-0001",
+  "created_by": "agent-semantic-analysis",
+  "created_at": "2026-10-20T01:00:00+00:00",
+  "analysis_input_hash": "not-a-hash",
+  "patterns": [
+    {
+      "pattern_id": "pat-0001",
+      "title": "工具选择错误",
+      "layer": "tool",
+      "summary": "工具选择错误导致任务未完成",
+      "confidence": "high",
+      "case_ids": [
+        "case-002"
+      ],
+      "section_mapping": {
+        "status": "mapped",
+        "refs": [
+          {
+            "skill": "iot-demo",
+            "path": "skills/iot-demo/SKILL.md",
+            "title": "触发条件",
+            "line": 12,
+            "relation": "missing_or_incomplete_rule",
+            "confidence": "medium",
+            "evidence_refs": [
+              "case-002#evaluator-reasoning"
+            ]
+          }
+        ],
+        "reason": ""
+      }
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "case-002",
+      "layer": "tool",
+      "confidence": "high",
+      "defects": [
+        {
+          "statement": "最终回复声称已执行，但轨迹中只有消歧请求",
+          "layer": "tool",
+          "confidence": "high",
+          "evidence_refs": [
+            "case-002#evaluator-reasoning",
+            "case-002#tool-calls:3"
+          ]
+        }
+      ],
+      "pattern_ids": [
+        "pat-0001"
+      ],
+      "section_mapping": {
+        "status": "unknown",
+        "refs": [],
+        "reason": "semantic_analysis_pending"
+      }
+    }
+  ]
+}

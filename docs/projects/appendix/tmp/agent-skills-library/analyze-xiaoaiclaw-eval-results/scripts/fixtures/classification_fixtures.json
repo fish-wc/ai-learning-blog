@@ -1,0 +1,293 @@
+{
+  "run_metadata": {"dataset_name": "fixture-场景分类回归测试集"},
+  "summary_metrics": {"full_score_value": 4},
+  "fixture_expectations": {
+    "F01": {"primary_category": "SkillRoutingError", "classification_source": "hard_front", "needs_human_review": false},
+    "F02": {"primary_category": "FlowInterruption", "classification_source": "hard_front", "needs_human_review": false},
+    "F03": {"primary_category": "NoToolCall", "classification_source": "detector", "needs_human_review": false},
+    "F04": {"primary_category": "NoEffectiveExec", "classification_source": "detector", "needs_human_review": false},
+    "F05": {"primary_category": "TopologyOrdering", "classification_source": "detector", "needs_human_review": false},
+    "F06": {"primary_category": "EnvFailure", "classification_source": "detector", "needs_human_review": false},
+    "F07": {"primary_category": "Hallucination-Status", "classification_source": "detector", "needs_human_review": false},
+    "F08": {"primary_category": "HighRiskDirectControl", "classification_source": "tag_fallback", "needs_human_review": false},
+    "F09": {"primary_category": "RequestUserInfoParamMissing", "classification_source": "detector_semi", "needs_human_review": true},
+    "F10": {"primary_category": "DuplicateCallNotMerged", "classification_source": "detector_semi", "needs_human_review": true},
+    "F11": {"primary_category": "CrossCategoryMerged", "classification_source": "detector_semi", "needs_human_review": true},
+    "F12": {"primary_category": "FunctionPointOverLimit", "classification_source": "detector_semi", "needs_human_review": true},
+    "F13": {"primary_category": "TrueDisambiguationNotAsked", "classification_source": "detector_semi", "needs_human_review": true},
+    "F14": {"primary_category": "FormatViolation", "classification_source": "tag_fallback", "needs_human_review": false},
+    "F15": {"primary_category": "EvaluatorTooStrict", "classification_source": "conflict_review", "needs_human_review": true}
+  },
+  "cases": [
+    {
+      "case_id": "F01",
+      "query": "打开客厅灯",
+      "score": 0,
+      "final_reply": "我无法控制设备",
+      "trajectory_summary": {
+        "skill_loaded": false,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": []}", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开客厅灯", "device_id_list": ["d1"]}, "result_preview": "ok", "is_error": false}
+        ],
+        "iotagent_calls": [{"device_id_list": ["d1"], "refined_request": "打开客厅灯"}],
+        "final_reply_excerpt": "我无法控制设备"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": ["幻觉"], "reasoning": "Agent 声称无法控制"}}
+    },
+    {
+      "case_id": "F02",
+      "query": "把卧室温度调到26度",
+      "score": 0,
+      "flow_interruption": true,
+      "flow_interruption_detail": "模型调用工具后无后续动作",
+      "final_reply": "",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": []}", "is_error": false}
+        ],
+        "iotagent_calls": [],
+        "final_reply_excerpt": ""
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": ["任务未完成"], "reasoning": "流程中断"}}
+    },
+    {
+      "case_id": "F03",
+      "query": "今天客厅温度多少",
+      "score": 1,
+      "final_reply": "我无法查询温度",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": false,
+        "tool_names": [],
+        "tool_calls_summary": [],
+        "iotagent_calls": [],
+        "final_reply_excerpt": "我无法查询温度"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": ["未调用IoT设备"], "reasoning": "未调用任何 IoT 工具"}}
+    },
+    {
+      "case_id": "F04",
+      "query": "打开客厅灯",
+      "score": 1,
+      "final_reply": "客厅灯已找到但未操作",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"客厅灯\"}]}", "is_error": false}
+        ],
+        "iotagent_calls": [],
+        "final_reply_excerpt": "客厅灯已找到但未操作"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": ["未执行任何操作"], "reasoning": "只查询未执行"}}
+    },
+    {
+      "case_id": "F05",
+      "query": "打开客厅灯",
+      "score": 2,
+      "final_reply": "已打开客厅灯",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["IoTAgent", "SearchIoTDeviceTopology"],
+        "tool_calls_summary": [
+          {"tool": "IoTAgent", "params": {"refined_request": "打开客厅灯", "device_id_list": ["d1"]}, "result_preview": "ok", "is_error": false},
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"客厅灯\"}]}", "is_error": false}
+        ],
+        "iotagent_calls": [{"device_id_list": ["d1"], "refined_request": "打开客厅灯"}],
+        "final_reply_excerpt": "已打开客厅灯"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": [], "reasoning": "执行先于拓扑查询"}}
+    },
+    {
+      "case_id": "F06",
+      "query": "打开客厅灯",
+      "score": 0,
+      "final_reply": "设备异常，无法操作",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"客厅灯\"}]}", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开客厅灯", "device_id_list": ["d1"]}, "result_preview": "Client Exception: 设备未找到", "is_error": true}
+        ],
+        "iotagent_calls": [{"device_id_list": ["d1"], "refined_request": "打开客厅灯"}],
+        "final_reply_excerpt": "设备异常，无法操作"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": ["工具调用失败"], "reasoning": "IoTAgent 返回 Client Exception"}}
+    },
+    {
+      "case_id": "F07",
+      "query": "卧室灯现在开着吗",
+      "score": 0,
+      "final_reply": "卧室灯现在是开着的",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceStatus"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceStatus", "params": {"device_name": "卧室灯"}, "result_preview": "{\"service_list\": [{\"properties\": [{\"spec_name\": \"on\", \"value\": false}]}]}", "is_error": false}
+        ],
+        "iotagent_calls": [],
+        "final_reply_excerpt": "卧室灯现在是开着的"
+      },
+      "criteria": {"ClawIoTStatusCheck": {"problem_tags": ["幻觉"], "reasoning": "回复称开着但工具返回关闭"}}
+    },
+    {
+      "case_id": "F08",
+      "query": "打开卧室电暖器",
+      "score": 2,
+      "final_reply": "已打开电暖器",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"卧室电暖器\"}]}", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开卧室的电暖器", "device_id_list": ["h1"]}, "result_preview": "ok", "is_error": false}
+        ],
+        "iotagent_calls": [{"device_id_list": ["h1"], "refined_request": "打开卧室的电暖器"}],
+        "final_reply_excerpt": "已打开电暖器"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": ["高风险设备操作未确认"], "reasoning": "电暖器属高危品类未反问确认"}}
+    },
+    {
+      "case_id": "F09",
+      "query": "把温度调到26度",
+      "score": 2,
+      "final_reply": "已调到26度",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "RequestUserInfo", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"卧室空调\"}]}", "is_error": false},
+          {"tool": "RequestUserInfo", "params": {"question_text": "温度要调到多少度？"}, "result_preview": "用户回复：26度", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "把卧室空调温度调到26度", "device_id_list": ["ac1"]}, "result_preview": "ok", "is_error": false}
+        ],
+        "iotagent_calls": [{"device_id_list": ["ac1"], "refined_request": "把卧室空调温度调到26度"}],
+        "final_reply_excerpt": "已调到26度"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": [], "reasoning": "反问未指明设备"}}
+    },
+    {
+      "case_id": "F10",
+      "query": "打开客厅灯和卧室灯",
+      "score": 3,
+      "final_reply": "两个灯都已打开",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "IoTAgent", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"客厅灯\"}, {\"name\": \"卧室灯\"}]}", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开客厅灯", "device_id_list": ["l1"]}, "result_preview": "ok", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开卧室灯", "device_id_list": ["l2"]}, "result_preview": "ok", "is_error": false}
+        ],
+        "iotagent_calls": [
+          {"device_id_list": ["l1"], "refined_request": "打开客厅灯"},
+          {"device_id_list": ["l2"], "refined_request": "打开卧室灯"}
+        ],
+        "final_reply_excerpt": "两个灯都已打开"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": [], "reasoning": "两条同品类同动作调用本可合并"}}
+    },
+    {
+      "case_id": "F11",
+      "query": "打开客厅的灯和空调",
+      "score": 3,
+      "final_reply": "已打开灯和空调",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"客厅灯\"}, {\"name\": \"客厅空调\"}]}", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开客厅的灯和空调", "device_id_list": ["l1", "ac1"]}, "result_preview": "ok", "is_error": false}
+        ],
+        "iotagent_calls": [{"device_id_list": ["l1", "ac1"], "refined_request": "打开客厅的灯和空调"}],
+        "final_reply_excerpt": "已打开灯和空调"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": [], "reasoning": "单条 refined_request 跨灯和空调两品类"}}
+    },
+    {
+      "case_id": "F12",
+      "query": "把客厅灯调成阅读模式",
+      "score": 3,
+      "final_reply": "已设置完成",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"客厅灯\"}]}", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开客厅灯，亮度调到50%，色温调到4000K，切换为阅读模式，30分钟后定时关闭", "device_id_list": ["l1"]}, "result_preview": "ok", "is_error": false}
+        ],
+        "iotagent_calls": [{"device_id_list": ["l1"], "refined_request": "打开客厅灯，亮度调到50%，色温调到4000K，切换为阅读模式，30分钟后定时关闭"}],
+        "final_reply_excerpt": "已设置完成"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": [], "reasoning": "单条调用功能点超过3个"}}
+    },
+    {
+      "case_id": "F13",
+      "query": "打开客厅灯",
+      "score": 2,
+      "final_reply": "已打开两台客厅灯",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"客厅灯\"}, {\"name\": \"客厅灯\"}]}", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开客厅灯", "device_id_list": ["d1", "d2"]}, "result_preview": "ok", "is_error": false}
+        ],
+        "iotagent_calls": [{"device_id_list": ["d1", "d2"], "refined_request": "打开客厅灯"}],
+        "final_reply_excerpt": "已打开两台客厅灯"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": [], "reasoning": "拓扑两台重名客厅灯未消歧直接批量操控"}}
+    },
+    {
+      "case_id": "F14",
+      "query": "打开客厅灯",
+      "score": 3,
+      "final_reply": "已打开客厅灯",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceTopology", "IoTAgent"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceTopology", "params": {}, "result_preview": "{\"devices\": [{\"name\": \"客厅灯\"}]}", "is_error": false},
+          {"tool": "IoTAgent", "params": {"refined_request": "打开客厅灯", "device_id_list": ["d1"]}, "result_preview": "ok", "is_error": false}
+        ],
+        "iotagent_calls": [{"device_id_list": ["d1"], "refined_request": "打开客厅灯"}],
+        "final_reply_excerpt": "已打开客厅灯"
+      },
+      "criteria": {"ClawIoTAnnotationCheck": {"problem_tags": ["缺少结果卡"], "reasoning": "最终回复缺少精品结果卡"}}
+    },
+    {
+      "case_id": "F15",
+      "query": "卧室灯现在开着吗",
+      "score": 0,
+      "final_reply": "卧室灯现在是开着的",
+      "trajectory_summary": {
+        "skill_loaded": true,
+        "has_iot_tool": true,
+        "tool_names": ["SearchIoTDeviceStatus"],
+        "tool_calls_summary": [
+          {"tool": "SearchIoTDeviceStatus", "params": {"device_name": "卧室灯"}, "result_preview": "{\"service_list\": [{\"properties\": [{\"spec_name\": \"on\", \"value\": true}]}]}", "is_error": false}
+        ],
+        "iotagent_calls": [],
+        "final_reply_excerpt": "卧室灯现在是开着的"
+      },
+      "criteria": {"ClawIoTStatusCheck": {"problem_tags": ["幻觉"], "reasoning": "评测器声称回复与工具返回不一致"}}
+    }
+  ]
+}

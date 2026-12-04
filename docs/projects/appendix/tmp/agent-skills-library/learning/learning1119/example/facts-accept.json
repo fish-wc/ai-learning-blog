@@ -1,0 +1,12 @@
+{
+  "candidate_id": "cand-0001",
+  "candidate_skill_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "binding_verified": true,
+  "lint_passed": true,
+  "infra_failed": false,
+  "scored_coverage": 0.95,
+  "availability_delta": 0.05,
+  "paired_counts": {"wins": 15, "losses": 9, "ties": 3, "unknown": 1},
+  "holdout_regressed": false,
+  "evidence_refs": ["case-001#evaluator-reasoning"]
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "created_by": "eval-platform-splitter@1.2.0",
+  "dataset_id": "demo-iot-eval",
+  "dataset_version": "2026-10-01",
+  "source": "eval-platform-splitter",
+  "splits": {
+    "analysis": {
+      "case_ids": [
+        "case-001",
+        "case-002",
+        "case-003"
+      ]
+    },
+    "selection": {
+      "case_ids": [
+        "case-101",
+        "case-102"
+      ]
+    },
+    "holdout": {
+      "case_ids": [
+        "case-201"
+      ]
+    }
+  },
+  "group_refs": {
+    "case-001": "device-control",
+    "case-101": "automation",
+    "case-201": "routing"
+  },
+  "exclusion_assertions": [
+    "analysis ∩ selection = ∅",
+    "analysis ∩ holdout = ∅",
+    "selection ∩ holdout = ∅"
+  ],
+  "seed": "deterministic-v1",
+  "frozen_at": "2026-10-15T09:00:00+00:00"
+}

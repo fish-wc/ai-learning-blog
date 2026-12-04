@@ -1,0 +1,10 @@
+{
+  "result": {
+    "criteria": {
+      "eval-demo": {
+        "explanation": "{\"data\":{\"outputs\":{\"dimension_scores\":{\"D1\":2},\"problem_tags\":[\"未给出最终回复\"],\"reasoning\":\"模型查到了设备，但最后没有给用户任何文字答复。\",\"attribution_node\":\"数据问题\",\"category_used\":\"\",\"system_type_used\":\"\",\"safety_gate\":{},\"parse_failed\":false}}}"
+      }
+    },
+    "final_score": 2
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "created_by": "eval-platform-splitter@1.2.0",
+  "dataset_id": "ds-demo",
+  "dataset_version": "2026-10-01",
+  "exclusion_assertions": [
+    "analysis ∩ selection = ∅",
+    "analysis ∩ holdout = ∅",
+    "selection ∩ holdout = ∅"
+  ],
+  "frozen_at": "2026-10-15T09:00:00+00:00",
+  "run_id": "run-20261119-0001",
+  "schema_version": "1.0.0",
+  "seed": "deterministic-v1",
+  "source": "eval-platform-splitter",
+  "source_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "splits": {
+    "analysis": {
+      "case_ids": [
+        "case-001",
+        "case-002",
+        "case-003"
+      ]
+    },
+    "holdout": {
+      "case_ids": [
+        "case-201"
+      ]
+    },
+    "selection": {
+      "case_ids": [
+        "case-101",
+        "case-102"
+      ]
+    }
+  }
+}

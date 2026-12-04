@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "agent-draft",
+  "created_at": "2026-10-19T10:00:00+00:00",
+  "candidate_id": "cand-0001",
+  "target_skill": "iot-demo",
+  "parent_skill_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "edits": [
+    {
+      "edit_id": "edit-0001",
+      "target_file": "SKILL.md",
+      "operation": "replace",
+      "patch_strategy": "stack_exception",
+      "failure_nature": "rule_weak",
+      "anchor": "### 高危动作确认",
+      "content": "### 高危动作确认\n高危动作必须先取得显式确认，再调用执行。",
+      "evidence_refs": [
+        "case-001#evaluator-reasoning"
+      ],
+      "root_cause": "skill_rule_weak_constraint",
+      "hypothesis": "补充工具成功后的结果卡输出检查",
+      "risk": "可能增加输出约束，需检查正常简短回复"
+    },
+    {
+      "edit_id": "edit-0002",
+      "target_file": "references/routing.md",
+      "operation": "insert_after",
+      "patch_strategy": "add_rule",
+      "failure_nature": "rule_gap",
+      "anchor": "# routing",
+      "content": "\n补充路由约束。",
+      "evidence_refs": [
+        "case-002"
+      ]
+    }
+  ],
+  "budget": {
+    "changed_lines": 6,
+    "files": 2,
+    "changed_chars": 120
+  },
+  "evidence_refs": [
+    "case-001#evaluator-reasoning",
+    "case-002"
+  ],
+  "analysis_input_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "proposal_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "upstream": {}
+}

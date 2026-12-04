@@ -1,0 +1,36 @@
+# iot-eval-pipeline submit 默认配置
+#
+# 优先级：命令行参数 > 本文件 > submit_batch_eval.sh 内置默认值。
+# 命令行传了同名参数则覆盖本文件；本文件未列出的项使用脚本默认值。
+# 布尔项 (sequential / no-start-server)：命令行出现对应 flag 即 on；
+#   否则取本文件值。--no-poll 由 Skill 自动追加，不在此配置。
+
+# datasets: 评测集列表，支持多项（每项 FILE 或 FILE:CONFIG）。
+# CONFIG 可写 claw_override_config/ 下的短名/文件名，或相对项目根/绝对路径。
+# 命令行一旦指定任意 --dataset，则整体覆盖此处列表（不合并）。
+datasets:
+  - resources/data/eval_datasets/iot/soundbox/iot-claw-scene_soundbox.jsonl:iot_scene_override.yaml
+  - resources/data/eval_datasets/iot/iot-claw-check_200.jsonl:iot_check_override.yaml
+  - resources/data/eval_datasets/iot/iot-claw-dapan_150.jsonl:iot_dapan_override.yaml
+#  - resources/data/eval_datasets/iot/soundbox/iot-claw-check_soundbox.jsonl:iot_check_override.yaml
+#  - resources/data/eval_datasets/iot/soundbox/iot-claw-dapan_soundbox.jsonl:iot_check_override.yaml
+
+# base-model: 模型名，多个用逗号分隔；all 表示全部可选模型
+base-model: "mify/xiaomi/mimo-v2.5"
+
+# device: 主控设备 car / phone / glasses / tv / soundbox_with_screen
+device: soundbox_with_screen
+
+# override-config: 全局 override 配置，被各 dataset 独立配置覆盖
+# override-config: iot_check_override.yaml
+
+# 多任务顺序执行（等前一个完成再提交下一个）
+sequential: true
+
+# 不启动 batch_server，直连已有服务
+no-start-server: true
+
+# task-name: ""        # 任务名前缀（默认从数据集文件名推导）
+# output-base-dir: ""  # 输出根目录（默认 evaluation_runs）
+# host: 127.0.0.1
+# port: 8009

@@ -1,0 +1,47 @@
+# xiaoai_skill_platform skills_info(type=publish_records, versionLabel=v123) 原始返回
+
+```
+Result:
+{
+  "code" : 0,
+  "message" : "ok",
+  "data" : [ {
+    "skillId" : "iot-control",
+    "skillName" : "iot-control",
+    "envId" : "eval-5f5d62c1e199",
+    "versionLabel" : "v123",
+    "action" : "publish",
+    "status" : "success",
+    "createdBy" : "zhangzhiyu7",
+    "createdAt" : "2026-12-03T10:07:16",
+    "channel" : "MCP"
+  } ]
+}
+
+Output Parameter Definition (Schema):
+{
+  "type" : "object",
+  "properties" : {
+    "code" : {
+      "type" : "integer"
+    },
+    "data" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "properties" : {
+          "skillId" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string"
+          },
+          "updatedBy" : {
+            "type" : "string"
+          },
+          "versionLabel" : {
+            "type" : "string"
+          },
+          "createdBy" : {
+            "type
+```

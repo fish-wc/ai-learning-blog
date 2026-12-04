@@ -1,0 +1,179 @@
+{
+  "analysis_input_hash": "sha256:ac6d748726a19fadb2d852c029c4aab4951bca28e04be1f6a7cc042bfb0be5cc",
+  "cases": [
+    {
+      "attribution_node": null,
+      "case_id": "case-001",
+      "deterministic_layer": "tool",
+      "eligible_for_reflection": true,
+      "evidence_quality": "complete",
+      "evidence_refs": [
+        "case-001",
+        "case-001#evaluator-reasoning",
+        "case-001#tool-calls:1"
+      ],
+      "layer_source": "trace_signals",
+      "problem_tags": [
+        "设备控制失败"
+      ],
+      "quality_flags": [],
+      "reasoning": "调用 miot_control 打开客厅灯时工具返回错误，最终没有完成用户请求。",
+      "score": 1.0,
+      "scored": true,
+      "signals": [
+        "tool_error:miot_control"
+      ],
+      "trace": {
+        "event_count": 4,
+        "final_reply_present": true,
+        "orphan_tool_results": 0,
+        "path": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-001/trajectory.json",
+        "read_target_skill": false,
+        "repeated_tool_calls": 0,
+        "tool_call_count": 1,
+        "tool_error_count": 1,
+        "tool_errors": [
+          "miot_control"
+        ],
+        "truncated": false
+      },
+      "unknown_reasons": [],
+      "usable": false
+    },
+    {
+      "attribution_node": "数据问题",
+      "case_id": "case-002",
+      "deterministic_layer": "final_reply",
+      "eligible_for_reflection": true,
+      "evidence_quality": "complete",
+      "evidence_refs": [
+        "case-002",
+        "case-002#evaluator-reasoning",
+        "case-002#tool-calls:1"
+      ],
+      "layer_source": "trace_signals",
+      "problem_tags": [
+        "未给出最终回复"
+      ],
+      "quality_flags": [],
+      "reasoning": "模型查到了设备，但最后没有给用户任何文字答复。",
+      "score": 2.0,
+      "scored": true,
+      "signals": [
+        "no_final_reply"
+      ],
+      "trace": {
+        "event_count": 4,
+        "final_reply_present": false,
+        "orphan_tool_results": 0,
+        "path": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-002/trajectory.json",
+        "read_target_skill": false,
+        "repeated_tool_calls": 0,
+        "tool_call_count": 1,
+        "tool_error_count": 0,
+        "tool_errors": [],
+        "truncated": false
+      },
+      "unknown_reasons": [],
+      "usable": false
+    },
+    {
+      "attribution_node": null,
+      "case_id": "case-003",
+      "deterministic_layer": "none",
+      "eligible_for_reflection": false,
+      "evidence_quality": "complete",
+      "evidence_refs": [
+        "case-003",
+        "case-003#evaluator-reasoning",
+        "case-003#tool-calls:1"
+      ],
+      "layer_source": "no_failure_signals",
+      "problem_tags": [],
+      "quality_flags": [],
+      "reasoning": "正确查询到客厅温度并给出清晰回复。",
+      "score": 5.0,
+      "scored": true,
+      "signals": [],
+      "trace": {
+        "event_count": 4,
+        "final_reply_present": true,
+        "orphan_tool_results": 0,
+        "path": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export/cases/case-003/trajectory.json",
+        "read_target_skill": false,
+        "repeated_tool_calls": 0,
+        "tool_call_count": 1,
+        "tool_error_count": 0,
+        "tool_errors": [],
+        "truncated": false
+      },
+      "unknown_reasons": [],
+      "usable": true
+    }
+  ],
+  "created_at": "2026-11-27T03:20:47+00:00",
+  "created_by": "analyze.py@0.12.0",
+  "eval_dir": "/home/zzy/code/agent-skills-library/learning/learning1119/example/eval_export",
+  "eval_dir_hash": "sha256:006a33a0759dc290aacc2e7d25899aa5ba767e1d45affc8856331111385bef51",
+  "evaluator": "eval-demo",
+  "max_trace_events_per_case": 200,
+  "normalized_eval_hash": "sha256:480464df0ac12596699b1e21a058d6bb2610f602f945b3c0ced1e806325e5a24",
+  "normalized_ref": "runs/run-20261119-0001/normalized/baseline_normalized_eval.json",
+  "reflect_on_success": false,
+  "run_id": "run-20261119-0001",
+  "schema_version": "1.0.0",
+  "skill_sections": [
+    {
+      "line": 5,
+      "path": "SKILL.md",
+      "skill": "iot-demo",
+      "title": "iot-demo 物联网设备控制技能"
+    },
+    {
+      "line": 9,
+      "path": "SKILL.md",
+      "skill": "iot-demo",
+      "title": "意图识别"
+    },
+    {
+      "line": 13,
+      "path": "SKILL.md",
+      "skill": "iot-demo",
+      "title": "设备控制执行"
+    },
+    {
+      "line": 18,
+      "path": "SKILL.md",
+      "skill": "iot-demo",
+      "title": "最终回复规范"
+    }
+  ],
+  "split": "analysis",
+  "summary": {
+    "case_count": 3,
+    "deterministic_layer_summary": {
+      "evaluator": 0,
+      "final_reply": 1,
+      "infrastructure": 0,
+      "none": 1,
+      "orchestration": 0,
+      "tool": 1,
+      "unknown": 0
+    },
+    "eligible_for_reflection_count": 2,
+    "scored_count": 3,
+    "usable_count": 1
+  },
+  "unknown_on_missing_evidence": true,
+  "upstream": {
+    "eval_dir_hash": "sha256:006a33a0759dc290aacc2e7d25899aa5ba767e1d45affc8856331111385bef51",
+    "normalized_eval_hash": "sha256:480464df0ac12596699b1e21a058d6bb2610f602f945b3c0ced1e806325e5a24",
+    "skill_hashes": {
+      "iot-demo": "sha256:0f05fca627d97bc91be70a9a0a2917d5d50cafbb4d7c5829ac7ec3f18dcb9a08"
+    },
+    "skill_manifest_hashes": {
+      "iot-demo": "sha256:dc516b8fc023c6a4025c6d6dc2dba3040f21d323cb99708f4d045751b2aa93d2"
+    },
+    "split_manifest_hash": "sha256:194c91698c383372ec1ac1a050769b7a52fc4f390d49e7a55a3063556bbc54ff"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-20261019-0001",
+  "created_by": "gate.py@0.1.0",
+  "decided_at": "2026-10-19T12:00:00+00:00",
+  "candidate_id": "cand-0001",
+  "candidate_skill_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "action": "accept",
+  "availability_delta": 0.125,
+  "paired_counts": {"wins": 3, "losses": 1, "ties": 4, "unknown": 0},
+  "scored_coverage": 1.0,
+  "reason": "action 取值不在 holdout 判定枚举内",
+  "compare_ref": "compare_holdout.json",
+  "evidence_refs": [],
+  "upstream": {}
+}
