@@ -1,0 +1,626 @@
+\begin{thebibliography}{72}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Arabzadeh et~al.(2024)Arabzadeh, Kiseleva, Wu, Wang, Awadallah,
+  Dibia, Fourney, and Clarke}]{arabzadeh2024agenteval}
+Negar Arabzadeh, Julia Kiseleva, Qingyun Wu, Chi Wang, Ahmed Awadallah, Victor
+  Dibia, Adam Fourney, and Charles Clarke. 2024.
+\newblock \href {https://arxiv.org/abs/2402.09015} {Towards better human-agent
+  alignment: Assessing task utility in llm-powered applications}.
+\newblock \emph{Preprint}, arXiv:2402.09015.
+
+\bibitem[{Bai et~al.(2022)Bai, Kadavath, Kundu, Askell
+  et~al.}]{bai2022constitutional}
+Yuntao Bai, Saurav Kadavath, Sandipan Kundu, Amanda Askell, et~al. 2022.
+\newblock \href {https://arxiv.org/abs/2212.08073} {Constitutional {AI}:
+  Harmlessness from {AI} feedback}.
+\newblock \emph{arXiv preprint arXiv:2212.08073}.
+
+\bibitem[{Budzianowski et~al.(2018)Budzianowski, Wen, Tseng, Casanueva, Ultes,
+  Ramadan, and Ga{\v{s}}i{\'c}}]{budzianowski2018multiwoz}
+Pawe{\l} Budzianowski, Tsung-Hsien Wen, Bo-Hsiang Tseng, I{\~n}igo Casanueva,
+  Stefan Ultes, Osman Ramadan, and Milica Ga{\v{s}}i{\'c}. 2018.
+\newblock \href {https://doi.org/10.18653/v1/D18-1547} {{MultiWOZ} - a
+  large-scale multi-domain {Wizard-of-Oz} dataset for task-oriented dialogue
+  modelling}.
+\newblock In \emph{Proceedings of the 2018 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 5016--5026, Brussels, Belgium.
+  Association for Computational Linguistics.
+
+\bibitem[{Chen et~al.(2026)Chen, Su, Lin, Li, and
+  Chiang}]{chen2026selfcorrection}
+Kuan-Yen Chen, Fang-Yi Su, Shih-Yen Lin, Bao Li, and Jung-Hsien Chiang. 2026.
+\newblock \href {https://arxiv.org/abs/2606.05976} {The self-correction
+  illusion: Role relabeling gates explicit error flagging in large language
+  models}.
+\newblock \emph{Preprint}, arXiv:2606.05976.
+
+\bibitem[{Chen et~al.(2024{\natexlab{a}})Chen, Su, Zuo, Yang, Yuan, Chan, Yu,
+  Lu, Hung, Qian, Qin, Cong, Xie, Liu, Sun, and Zhou}]{chen2024agentverse}
+Weize Chen, Yusheng Su, Jingwei Zuo, Cheng Yang, Chenfei Yuan, Chi-Min Chan,
+  Heyang Yu, Yaxi Lu, Yi-Hsin Hung, Chen Qian, Yujia Qin, Xin Cong, Ruobing
+  Xie, Zhiyuan Liu, Maosong Sun, and Jie Zhou. 2024{\natexlab{a}}.
+\newblock \href {https://openreview.net/forum?id=EHg5GDnyq1} {{AgentVerse}:
+  Facilitating multi-agent collaboration and exploring emergent behaviors}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations, {ICLR} 2024}.
+
+\bibitem[{Chen et~al.(2024{\natexlab{b}})Chen, Lin, Sch{"a}rli, and
+  Zhou}]{chen2024selfdebug}
+Xinyun Chen, Maxwell Lin, Nathanael Sch{"a}rli, and Denny Zhou.
+  2024{\natexlab{b}}.
+\newblock \href {https://arxiv.org/abs/2304.05128} {{Teaching Large Language
+  Models to Self-Debug}}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Chen et~al.(2024{\natexlab{c}})Chen, Du, Zhang, Liu, Liu, Zheng,
+  Zhuo, Zhang, Lin, Chen, and Zhao}]{chen2024teval}
+Zehui Chen, Weihua Du, Wenwei Zhang, Kuikun Liu, Jiangning Liu, Miao Zheng,
+  Jingming Zhuo, Songyang Zhang, Dahua Lin, Kai Chen, and Feng Zhao.
+  2024{\natexlab{c}}.
+\newblock \href {https://doi.org/10.18653/v1/2024.acl-long.515} {T-eval:
+  Evaluating the tool utilization capability of large language models step by
+  step}.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 9510--9529,
+  Bangkok, Thailand. Association for Computational Linguistics.
+
+\bibitem[{Choi et~al.(2025)Choi, Baek, and Hwang}]{choi2025metaspo}
+Yumin Choi, Jinheon Baek, and Sung~Ju Hwang. 2025.
+\newblock \href {https://arxiv.org/abs/2505.09666} {System prompt optimization
+  with meta-learning}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Chowdhery et~al.(2023)Chowdhery, Narang, Devlin, Bosma, Mishra,
+  Roberts, Barham, Chung, Sutton, Gehrmann, Schuh, Shi
+  et~al.}]{chowdhery2023palm}
+Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, Maarten Bosma, Gaurav Mishra,
+  Adam Roberts, Paul Barham, Hyung~Won Chung, Charles Sutton, Sebastian
+  Gehrmann, Parker Schuh, Kensen Shi, et~al. 2023.
+\newblock \href {https://jmlr.org/papers/v24/22-1144.html} {{PaLM}: Scaling
+  language modeling with pathways}.
+\newblock \emph{Journal of Machine Learning Research}, 24:240:1--240:113.
+
+\bibitem[{{CrewAI Inc.}(2024)}]{crewai2024}
+{CrewAI Inc.} 2024.
+\newblock {CrewAI}.
+\newblock \url{https://github.com/crewAIInc/crewAI}.
+
+\bibitem[{Du et~al.(2024)Du, Li, Torralba, Tenenbaum, and
+  Mordatch}]{du2024debate}
+Yilun Du, Shuang Li, Antonio Torralba, Joshua~B. Tenenbaum, and Igor Mordatch.
+  2024.
+\newblock \href {https://arxiv.org/abs/2305.14325} {Improving factuality and
+  reasoning in language models through multiagent debate}.
+\newblock In \emph{Forty-first International Conference on Machine Learning,
+  {ICML} 2024}.
+
+\bibitem[{Fernando et~al.(2024)Fernando, Banarse, Michalewski, Osindero, and
+  Rockt{\"a}schel}]{fernando2024promptbreeder}
+Chrisantha Fernando, Dylan Banarse, Henryk Michalewski, Simon Osindero, and Tim
+  Rockt{\"a}schel. 2024.
+\newblock \href {https://arxiv.org/abs/2309.16797} {Promptbreeder:
+  Self-referential self-improvement via prompt evolution}.
+\newblock In \emph{Forty-first International Conference on Machine Learning
+  (ICML)}.
+
+\bibitem[{{Google Gemini Team}(2023)}]{team2023gemini}
+{Google Gemini Team}. 2023.
+\newblock \href {https://arxiv.org/abs/2312.11805} {Gemini: A family of highly
+  capable multimodal models}.
+\newblock \emph{CoRR}, abs/2312.11805.
+
+\bibitem[{Gou et~al.(2024)Gou, Shao, Gong, Shen, Yang, Duan, and
+  Chen}]{gou2024critic}
+Zhibin Gou, Zhihong Shao, Yeyun Gong, Yelong Shen, Yujiu Yang, Nan Duan, and
+  Weizhu Chen. 2024.
+\newblock \href {https://arxiv.org/abs/2305.11738} {Critic: Large language
+  models can self-correct with tool-interactive critiquing}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Guo et~al.(2024)Guo, Chen, Wang, Chang, Pei, Chawla, Wiest, and
+  Zhang}]{guo2024largelanguagemodelbased}
+Taicheng Guo, Xiuying Chen, Yaqi Wang, Ruidi Chang, Shichao Pei, Nitesh~V.
+  Chawla, Olaf Wiest, and Xiangliang Zhang. 2024.
+\newblock \href {https://www.ijcai.org/proceedings/2024/890} {Large language
+  model based multi-agents: A survey of progress and challenges}.
+\newblock In \emph{Proceedings of the Thirty-Third International Joint
+  Conference on Artificial Intelligence, {IJCAI} 2024}, pages 8048--8057.
+
+\bibitem[{Han et~al.(2026)Han, Hu, Cai, Zhang, Qin, Wang, Jiang, Yan, and
+  Du}]{han2026micu}
+Haowei Han, Kexin Hu, Weiwei Cai, Debiao Zhang, Bin Qin, Yuxiang Wang, Jiawei
+  Jiang, Xiao Yan, and Bo~Du. 2026.
+\newblock \href {https://doi.org/10.1145/3770855.3818446} {{MiCU}: End-to-end
+  smart home command understanding with large language model}.
+\newblock In \emph{Proceedings of the 32nd {ACM} {SIGKDD} Conference on
+  Knowledge Discovery and Data Mining}.
+
+\bibitem[{Hong et~al.(2024)Hong, Zhuge, Chen, Zheng, Cheng, Wang, Wang, Yau,
+  Lin, Zhou, Ran, Xiao, Wu, and Schmidhuber}]{hong2024metagpt}
+Sirui Hong, Mingchen Zhuge, Jonathan Chen, Xiawu Zheng, Yuheng Cheng, Jinlin
+  Wang, Zili Wang, Steven Ka~Shing Yau, Zijuan Lin, Liyang Zhou, Chenyu Ran,
+  Lingfeng Xiao, Chenglin Wu, and J{\"u}rgen Schmidhuber. 2024.
+\newblock \href {https://openreview.net/forum?id=VtmBAGCN7o} {{MetaGPT}: Meta
+  programming for a multi-agent collaborative framework}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations, {ICLR} 2024}.
+
+\bibitem[{Huang et~al.(2024)Huang, Chen, Mishra, Zheng, Yu, Song, and
+  Zhou}]{huang2024selfcorrect}
+Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu~Steven Zheng, Adams~Wei Yu,
+  Xinying Song, and Denny Zhou. 2024.
+\newblock \href {https://arxiv.org/abs/2310.01798} {Large language models
+  cannot self-correct reasoning yet}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Jin et~al.(2026)Jin, Xu, Li, Han, Zhou, Li, and Bai}]{jin2026reveal}
+Yiyang Jin, Kunzhao Xu, Hang Li, Xueting Han, Yanmin Zhou, Cheng Li, and Jing
+  Bai. 2026.
+\newblock \href {https://arxiv.org/abs/2506.11442} {{ReVeal}: Self-evolving
+  code agents via reliable self-verification}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Kulkarni et~al.(2026)Kulkarni, Prasad, Srikumar, Stengel-Eskin, Lee,
+  and Bansal}]{kulkarni2026debug}
+Atharv Kulkarni, Archiki Prasad, Vivek Srikumar, Elias Stengel-Eskin, Hyunji
+  Lee, and Mohit Bansal. 2026.
+\newblock \href {https://doi.org/10.18653/2026.findings-emnlp.2173} {Debug or
+  regenerate? test-guided selection for {LLM} code repair}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  {EMNLP} 2026}, pages 46494--46508.
+
+\bibitem[{{LangChain Inc.}(2024)}]{langgraph2024}
+{LangChain Inc.} 2024.
+\newblock {LangGraph}.
+\newblock \url{https://github.com/langchain-ai/langgraph}.
+
+\bibitem[{Lee et~al.(2024)Lee, Phatale, Mansoor, Mesnard, Ferret, Lu, Bishop,
+  Hall, Carbune, Rastogi, and Prakash}]{lee2024rlaif}
+Harrison Lee, Samrat Phatale, Hassan Mansoor, Thomas Mesnard, Johan Ferret,
+  Kellie Lu, Colton Bishop, Ethan Hall, Victor Carbune, Abhinav Rastogi, and
+  Sushant Prakash. 2024.
+\newblock \href {https://arxiv.org/abs/2309.00267} {{RLAIF vs. RLHF}: Scaling
+  reinforcement learning from human feedback with {AI} feedback}.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine
+  Learning, {ICML} 2024}.
+
+\bibitem[{Li et~al.(2026)Li, Sun, Huang, Zhong, Jiang, Han, Zhang, Wang, and
+  Liu}]{li2026prefleak}
+Dawei Li, Renliang Sun, Yue Huang, Ming Zhong, Bohan Jiang, Jiawei Han,
+  Xiangliang Zhang, Wei Wang, and Huan Liu. 2026.
+\newblock \href {https://arxiv.org/abs/2502.01534} {Preference leakage: A
+  contamination problem in {LLM}-as-a-judge}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Li et~al.(2023)Li, Hammoud, Itani, Khizbullin, and
+  Ghanem}]{li2023camel}
+Guohao Li, Hasan~A. Hammoud, Hani Itani, Dmitrii Khizbullin, and Bernard
+  Ghanem. 2023.
+\newblock \href {https://arxiv.org/abs/2303.17760} {{CAMEL}: Communicative
+  agents for ``mind'' exploration of large language model society}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36,
+  NeurIPS 2023}.
+
+\bibitem[{Li et~al.(2025)Li, Guo, Yao, Liu, and Wang}]{li2025homebench}
+Silin Li, Yuhang Guo, Jiashu Yao, Zeming Liu, and Haifeng Wang. 2025.
+\newblock \href {https://arxiv.org/abs/2505.19628} {{HomeBench}: Evaluating
+  {LLMs} in smart homes with valid and invalid instructions across single and
+  multiple devices}.
+\newblock In \emph{Proceedings of the 63rd Annual Meeting of the Association
+  for Computational Linguistics (ACL)}.
+
+\bibitem[{Lin et~al.(2026)Lin, Chen, Fang, Wang, and Lin}]{lin2026supervisor}
+Fulin Lin, Shaowen Chen, Ruishan Fang, Hongwei Wang, and Tao Lin. 2026.
+\newblock \href {https://arxiv.org/abs/2510.26585} {Stop wasting your tokens:
+  Towards efficient runtime multi-agent systems}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Liu et~al.(2024)Liu, Yu, Zhang, Xu, Lei, Lai, Gu, Ding, Men, Yang,
+  Zhang, Deng, Zeng, Du, Zhang, Shen, Zhang, Su, Sun, Huang, Dong, and
+  Tang}]{liu2024agentbench}
+Xiao Liu, Hao Yu, Hanchen Zhang, Yifan Xu, Xuanyu Lei, Hanyu Lai, Yu~Gu,
+  Hangliang Ding, Kaiwen Men, Kejuan Yang, Shudan Zhang, Xiang Deng, Aohan
+  Zeng, Zhengxiao Du, Chenhui Zhang, Sheng Shen, Tianjun Zhang, Yu~Su, Huan
+  Sun, and 3 others. 2024.
+\newblock \href {https://arxiv.org/abs/2308.03688} {Agentbench: Evaluating llms
+  as agents}.
+\newblock In \emph{Proceedings of the International Conference on Learning
+  Representations (ICLR)}.
+
+\bibitem[{Liu et~al.(2023)Liu, Iter, Xu, Wang, Xu, and Zhu}]{liu2023geval}
+Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, and Chenguang Zhu.
+  2023.
+\newblock \href {https://doi.org/10.18653/v1/2023.emnlp-main.153} {G-eval: Nlg
+  evaluation using gpt-4 with better human alignment}.
+\newblock In \emph{Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing}, pages 2511--2522. Association for Computational
+  Linguistics.
+
+\bibitem[{Madaan et~al.(2023)Madaan, Tandon, Gupta
+  et~al.}]{madaan2023selfrefine}
+Aman Madaan, Niket Tandon, Prakhar Gupta, et~al. 2023.
+\newblock \href {https://arxiv.org/abs/2303.17651} {Self-refine: Iterative
+  refinement with self-feedback}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36
+  (NeurIPS 2023)}.
+
+\bibitem[{Melcer et~al.(2025)Melcer, Chen, Chiang, Garg, Garg, and
+  Bock}]{melcer2025textgrad}
+Daniel Melcer, Qi~Chen, Wen-Hao Chiang, Shweta Garg, Pranav Garg, and Christian
+  Bock. 2025.
+\newblock \href {https://arxiv.org/abs/2512.13598} {Textual gradients are a
+  flawed metaphor for automatic prompt optimization}.
+\newblock \emph{Preprint}, arXiv:2512.13598.
+
+\bibitem[{Norman et~al.(2026)Norman, Rivera, and
+  Hughes}]{norman2026reliability}
+Justin~D. Norman, Michael~U. Rivera, and D.~Alex Hughes. 2026.
+\newblock \href {https://arxiv.org/abs/2606.19544} {Reliability without
+  validity: A systematic, large-scale evaluation of {LLM}-as-a-judge models
+  across agreement, consistency, and bias}.
+\newblock \emph{Preprint}, arXiv:2606.19544.
+
+\bibitem[{Olausson et~al.(2024)Olausson, Inala, Wang, Gao, and
+  Solar-Lezama}]{olausson2024selfrepair}
+Theo~X. Olausson, Jeevana~Priya Inala, Chenglong Wang, Jianfeng Gao, and
+  Armando Solar-Lezama. 2024.
+\newblock \href {https://arxiv.org/abs/2306.09896} {Is self-repair a silver
+  bullet for code generation?}
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{{OpenAI}(2023)}]{openai2023gpt4}
+{OpenAI}. 2023.
+\newblock \href {https://arxiv.org/abs/2303.08774} {{GPT-4} technical report}.
+\newblock \emph{CoRR}, abs/2303.08774.
+
+\bibitem[{Park et~al.(2023)Park, O'Brien, Cai, Morris, Liang, and
+  Bernstein}]{park2023generative}
+Joon~Sung Park, Joseph~C. O'Brien, Carrie~Jun Cai, Meredith~Ringel Morris,
+  Percy Liang, and Michael~S. Bernstein. 2023.
+\newblock \href {https://doi.org/10.1145/3586183.3606763} {Generative agents:
+  Interactive simulacra of human behavior}.
+\newblock In \emph{Proceedings of the 36th Annual ACM Symposium on User
+  Interface Software and Technology, {UIST} 2023}, pages 2:1--2:22.
+
+\bibitem[{Patil et~al.(2024)Patil, Zhang, Wang, and
+  Gonzalez}]{patil2024gorilla}
+Shishir~G. Patil, Tianjun Zhang, Xin Wang, and Joseph~E. Gonzalez. 2024.
+\newblock \href {https://arxiv.org/abs/2305.15334} {Gorilla: Large language
+  model connected with massive {APIs}}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Qian et~al.(2024)Qian, Liu, Liu, Chen, Dang, Li, Yang, Chen, Su,
+  Cong, Xu, Li, Liu, and Sun}]{qian2024chatdev}
+Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, Cheng Yang,
+  Weize Chen, Yusheng Su, Xin Cong, Juyuan Xu, Dahai Li, Zhiyuan Liu, and
+  Maosong Sun. 2024.
+\newblock \href {https://aclanthology.org/2024.acl-long.810} {{ChatDev}:
+  Communicative agents for software development}.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 15174--15186,
+  Bangkok, Thailand.
+
+\bibitem[{Qin et~al.(2024)Qin, Liang, Ye, Zhu, Yan, Lu, Lin, Cong, Tang, Qian,
+  Zhao, Hong, Tian, Xie, Zhou, Gerstein, Li, Liu, and Sun}]{qin2024toolllm}
+Yujia Qin, Shihao Liang, Yining Ye, Kunlun Zhu, Lan Yan, Yaxi Lu, Yankai Lin,
+  Xin Cong, Xiangru Tang, Bill Qian, Sihan Zhao, Lauren Hong, Runchu Tian,
+  Ruobing Xie, Jie Zhou, Mark Gerstein, Dahai Li, Zhiyuan Liu, and Maosong Sun.
+  2024.
+\newblock \href {https://arxiv.org/abs/2307.16789} {Toolllm: Facilitating large
+  language models to master 16000+ real-world apis}.
+\newblock In \emph{Proceedings of the International Conference on Learning
+  Representations (ICLR)}.
+\newblock Spotlight paper.
+
+\bibitem[{Rafailov et~al.(2023)Rafailov, Sharma, Mitchell, Ermon, Manning, and
+  Finn}]{rafailov2023direct}
+Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher~D.
+  Manning, and Chelsea Finn. 2023.
+\newblock \href {https://arxiv.org/abs/2305.18290} {Direct preference
+  optimization: Your language model is secretly a reward model}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36,
+  {NeurIPS} 2023}.
+
+\bibitem[{Rastogi et~al.(2020)Rastogi, Zang, Sunkara, Gupta, and
+  Khaitan}]{rastogi2020schemaguided}
+Abhinav Rastogi, Xiaoxue Zang, Srinivas Sunkara, Raghav Gupta, and Pranav
+  Khaitan. 2020.
+\newblock \href {https://arxiv.org/abs/1909.05855} {Towards scalable
+  multi-domain conversational agents: The schema-guided dialogue dataset}.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}.
+
+\bibitem[{Schick et~al.(2023)Schick, Dwivedi-Yu, Dessì, Raileanu, Lomeli,
+  Zettlemoyer, Cancedda, and Scialom}]{schick2023toolformer}
+Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli,
+  Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom. 2023.
+\newblock \href {https://arxiv.org/abs/2302.04761} {Toolformer: Language models
+  can teach themselves to use tools}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36}.
+
+\bibitem[{Seo et~al.(2026)Seo, Yang, Pyo, Kim, Lee, and Jo}]{seo2026simuhome}
+Gyuhyeon Seo, Jungwoo Yang, Junseong Pyo, Nalim Kim, Jonggeun Lee, and Yohan
+  Jo. 2026.
+\newblock \href {https://arxiv.org/abs/2509.24282} {{SimuHome}: A temporal- and
+  environment-aware benchmark for smart home {LLM} agents}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Shen et~al.(2023)Shen, Song, Tan, Li, Lu, and
+  Zhuang}]{shen2023hugginggpt}
+Yongliang Shen, Kaitao Song, Xu~Tan, Dongsheng Li, Weiming Lu, and Yueting
+  Zhuang. 2023.
+\newblock \href {https://arxiv.org/abs/2303.17580} {{HuggingGPT}: Solving {AI}
+  tasks with {ChatGPT} and its friends in {Hugging Face}}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Shi et~al.(2025)Shi, Chen, Bian, Zhang, Tang, Hu, Zhao, Lu, and
+  Du}]{shi2025grace}
+Wenhang Shi, Yiren Chen, Shuqing Bian, Xinyi Zhang, Kai Tang, Pengfei Hu, Zhe
+  Zhao, Wei Lu, and Xiaoyong Du. 2025.
+\newblock \href {https://arxiv.org/abs/2509.23387} {No loss, no gain: Gated
+  refinement and adaptive compression for prompt optimization}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Shinn et~al.(2023)Shinn, Cassano, Berman, Gopinath, Narasimhan, and
+  Yao}]{shinn2023reflexion}
+Noah Shinn, Federico Cassano, Edward Berman, Ashwin Gopinath, Karthik
+  Narasimhan, and Shunyu Yao. 2023.
+\newblock \href {https://arxiv.org/abs/2303.11366} {Reflexion: Language agents
+  with verbal reinforcement learning}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36
+  (NeurIPS 2023)}.
+
+\bibitem[{Tang et~al.(2026)Tang, Kang, and Zhou}]{tang2026probe}
+Yulu Tang, Chun Kang, and Yangfan Zhou. 2026.
+\newblock \href {https://doi.org/10.18653/2026.findings-emnlp.1949} {Probe and
+  steer: Localizing and mitigating position bias in pairwise {LLM}-as-a-judge}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  {EMNLP} 2026}, pages 41549--41565.
+
+\bibitem[{Tao et~al.(2026)Tao, Wu, and Wong}]{tao2026sepo}
+Wangcheng Tao, Han Wu, and Weng-Fai Wong. 2026.
+\newblock \href {https://arxiv.org/abs/2606.04465} {{SePO}: Self-evolving
+  prompt agent for system prompt optimization}.
+\newblock \emph{Preprint}, arXiv:2606.04465.
+
+\bibitem[{Wang et~al.(2024{\natexlab{a}})Wang, Xie, Jiang, Mandlekar, Xiao,
+  Zhu, Fan, and Anandkumar}]{wang2024voyager}
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu,
+  Linxi Fan, and Anima Anandkumar. 2024{\natexlab{a}}.
+\newblock \href {https://arxiv.org/abs/2305.16291} {Voyager: An open-ended
+  embodied agent with large language models}.
+\newblock \emph{Transactions on Machine Learning Research}.
+
+\bibitem[{Wang et~al.(2024{\natexlab{b}})Wang, Ma, Feng, Zhang, Yang, Zhang,
+  Chen, Tang, Chen, Lin, Zhao, Wei, and Wen}]{wang2024agentssurvey}
+Lei Wang, Chen Ma, Xueyang Feng, Zeyu Zhang, Hao Yang, Jingsen Zhang, Zhiyuan
+  Chen, Jiakai Tang, Xu~Chen, Yankai Lin, Wayne~Xin Zhao, Zhewei Wei, and
+  Ji-Rong Wen. 2024{\natexlab{b}}.
+\newblock \href {https://doi.org/10.1007/s11704-024-40231-1} {A survey on large
+  language model based autonomous agents}.
+\newblock \emph{Frontiers of Computer Science}, 18(6).
+
+\bibitem[{Wang et~al.(2023)Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery,
+  and Zhou}]{wang2023selfconsistency}
+Xuezhi Wang, Jason Wei, Dale Schuurmans, Quoc~V. Le, Ed~H. Chi, Sharan Narang,
+  Aakanksha Chowdhery, and Denny Zhou. 2023.
+\newblock \href {https://openreview.net/forum?id=1PL1NIMMrw} {Self-consistency
+  improves chain of thought reasoning in language models}.
+\newblock In \emph{The Eleventh International Conference on Learning
+  Representations, {ICLR} 2023}.
+
+\bibitem[{Wang et~al.(2025)Wang, Wang, Liu, Ding, Zhang, Liu, and
+  Zhang}]{wang2025agentdropout}
+Zhexuan Wang, Yutong Wang, Xuebo Liu, Liang Ding, Miao Zhang, Jie Liu, and Min
+  Zhang. 2025.
+\newblock \href {https://aclanthology.org/2025.acl-long.1170} {{AgentDropout}:
+  Dynamic agent elimination for token-efficient and high-performance
+  {LLM}-based multi-agent collaboration}.
+\newblock In \emph{Proceedings of the 63rd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 24013--24035.
+
+\bibitem[{Wei et~al.(2022)Wei, Wang, Schuurmans, Bosma, Ichter, Xia, Chi, Le,
+  and Zhou}]{wei2022chain}
+Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia,
+  Ed~H. Chi, Quoc~V. Le, and Denny Zhou. 2022.
+\newblock \href {https://arxiv.org/abs/2201.11903} {Chain-of-thought prompting
+  elicits reasoning in large language models}.
+\newblock In \emph{Advances in Neural Information Processing Systems 35
+  (NeurIPS)}.
+
+\bibitem[{Wu et~al.(2025)Wu, Zhu, Liu, Xu, and Jin}]{wu2025agentic}
+Junde Wu, Jiayuan Zhu, Yuyuan Liu, Min Xu, and Yueming Jin. 2025.
+\newblock \href {https://aclanthology.org/2025.acl-long.1383} {Agentic
+  reasoning: A streamlined framework for enhancing {LLM} reasoning with agentic
+  tools}.
+\newblock In \emph{Proceedings of the 63rd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 28489--28503.
+
+\bibitem[{Wu et~al.(2024)Wu, Bansal, Zhang, Wu, Li, Zhu, Jiang, Zhang, Zhang,
+  Awadallah, White, Burger, and Wang}]{wu2024autogen}
+Qingyun Wu, Gagan Bansal, Jieyu Zhang, Yiran Wu, Beibin Li, Erkang Zhu,
+  Li~Jiang, Xiaoyun Zhang, Shaokun Zhang, Ahmed~Hassan Awadallah, Ryen~W.
+  White, Doug Burger, and Chi Wang. 2024.
+\newblock \href {https://openreview.net/forum?id=tnn3eMh7z3} {Autogen: Enabling
+  next-gen {LLM} applications via multi-agent conversation}.
+\newblock In \emph{First Conference on Language Modeling, {COLM} 2024}.
+
+\bibitem[{Xu et~al.(2025)Xu, Yuksekgonul, Guestrin, and
+  Zou}]{xu2025metatextgrad}
+Guowei Xu, Mert Yuksekgonul, Carlos Guestrin, and James Zou. 2025.
+\newblock \href {https://arxiv.org/abs/2505.18524} {{metaTextGrad}:
+  Automatically optimizing language model optimizers}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}.
+
+\bibitem[{Xu et~al.(2026)Xu, Li, Li, Gu, Shen, Yu, and Wang}]{xu2026steve}
+Yifan Xu, Yixuan Li, Xinzhuo Li, Yixin Gu, Yifan Shen, Lijun Yu, and Haohan
+  Wang. 2026.
+\newblock \href {https://arxiv.org/abs/2609.23716} {{STEVE}: Stabilizing
+  textual gradient-based prompt optimization via error-driven refinement and
+  regularized verification}.
+\newblock \emph{Preprint}, arXiv:2609.23716.
+
+\bibitem[{Yan et~al.(2026)Yan, Song, Zhang, Liang, Zhang, Dai, He, Yu, Xu, Li,
+  and Sun}]{yan2026openskill}
+Zhiling Yan, Dingjie Song, Hanrong Zhang, Wei Liang, Yuxuan Zhang, Yutong Dai,
+  Lifang He, Philip~S. Yu, Ran Xu, Xiang Li, and Lichao Sun. 2026.
+\newblock \href {https://arxiv.org/abs/2606.06741} {{OpenSkill}: Open-world
+  self-evolution for {LLM} agents}.
+\newblock \emph{Preprint}, arXiv:2606.06741.
+
+\bibitem[{Yang et~al.(2024)Yang, Wang, Lu, Liu, Le, Zhou, and
+  Chen}]{yang2024opro}
+Chengrun Yang, Xuezhi Wang, Yifeng Lu, Hanxiao Liu, Quoc~V. Le, Denny Zhou, and
+  Xinyun Chen. 2024.
+\newblock \href {https://arxiv.org/abs/2309.03409} {Large language models as
+  optimizers}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations (ICLR)}.
+
+\bibitem[{Yao et~al.(2023{\natexlab{a}})Yao, Yu, Zhao, Shafran, Griffiths, Cao,
+  and Narasimhan}]{yao2023tree}
+Shunyu Yao, Dian Yu, Jeffrey Zhao, Izhak Shafran, Thomas~L. Griffiths, Yuan
+  Cao, and Karthik Narasimhan. 2023{\natexlab{a}}.
+\newblock \href {https://arxiv.org/abs/2305.10601} {Tree of thoughts:
+  Deliberate problem solving with large language models}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36
+  (NeurIPS)}.
+
+\bibitem[{Yao et~al.(2023{\natexlab{b}})Yao, Zhao, Yu, Du, Shafran, Narasimhan,
+  and Cao}]{yao2023react}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan,
+  and Yuan Cao. 2023{\natexlab{b}}.
+\newblock \href {https://arxiv.org/abs/2210.03629} {{ReAct}: Synergizing
+  reasoning and acting in language models}.
+\newblock In \emph{Proceedings of the 11th International Conference on Learning
+  Representations (ICLR)}.
+
+\bibitem[{Yuan et~al.(2024)Yuan, Pang, Cho, Li, Sukhbaatar, Xu, and
+  Weston}]{yuan2024selfrewarding}
+Weizhe Yuan, Richard~Yuanzhe Pang, Kyunghyun Cho, Xian Li, Sainbayar
+  Sukhbaatar, Jing Xu, and Jason Weston. 2024.
+\newblock \href {https://arxiv.org/abs/2401.10020} {Self-rewarding language
+  models}.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine
+  Learning, {ICML} 2024}.
+
+\bibitem[{Yuksekgonul et~al.(2025)Yuksekgonul, Bianchi, Boen, Liu, Huang,
+  Guestrin, and Zou}]{yuksekgonul2025textgrad}
+Mert Yuksekgonul, Federico Bianchi, Joseph Boen, Sheng Liu, Zhi Huang, Carlos
+  Guestrin, and James Zou. 2025.
+\newblock \href {https://arxiv.org/abs/2406.07496} {{TextGrad: Automatic
+  ``Differentiation'' via Text}}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Zeng et~al.(2024)Zeng, Liu, Lu, Wang, Liu, Dong, and
+  Tang}]{zeng2024agenttuning}
+Aohan Zeng, Mingdao Liu, Rui Lu, Bowen Wang, Xiao Liu, Yuxiao Dong, and Jie
+  Tang. 2024.
+\newblock \href {https://doi.org/10.18653/v1/2024.findings-acl.181}
+  {{AgentTuning}: Enabling generalized agent abilities for {LLMs}}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  {ACL} 2024}, pages 3053--3077.
+
+\bibitem[{Zhang et~al.(2024)Zhang, Yang, Hu, Wang, Li, Sun, Zhang, Zhang, Liu,
+  Zhu, Chang, Zhang, Yin, Liang, and Yang}]{zhang2024proagent}
+Ceyao Zhang, Kaijie Yang, Siyi Hu, Zihao Wang, Guanghe Li, Yihang Sun, Cheng
+  Zhang, Zhaowei Zhang, Anji Liu, Song-Chun Zhu, Xiaojun Chang, Junge Zhang,
+  Feng Yin, Yitao Liang, and Yaodong Yang. 2024.
+\newblock \href {https://arxiv.org/abs/2308.11339} {{ProAgent}: Building
+  proactive cooperative agents with large language models}.
+\newblock In \emph{Proceedings of the {AAAI} Conference on Artificial
+  Intelligence}.
+
+\bibitem[{Zhang et~al.(2023)Zhang, Li, Li, Li, and Jin}]{zhang2023selfedit}
+Kechi Zhang, Zhuo Li, Jia Li, Ge~Li, and Zhi Jin. 2023.
+\newblock \href {https://doi.org/10.18653/v1/2023.acl-long.45} {{Self-Edit:
+  Fault-Aware Code Editor for Code Generation}}.
+\newblock In \emph{Proceedings of the 61st Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 769--787.
+  Association for Computational Linguistics.
+
+\bibitem[{Zhang et~al.(2026{\natexlab{a}})Zhang, Hu, Upasani, Ma, Hong,
+  Kamanuru, Rainton, Wu, Ji, Li, Thakker, Zou, and Olukotun}]{zhang2026ace}
+Qizheng Zhang, Changran Hu, Shubhangi Upasani, Boyuan Ma, Fenglu Hong,
+  Vamsidhar Kamanuru, Jay Rainton, Chen Wu, Mengmeng Ji, Hanchen Li, Urmish
+  Thakker, James Zou, and Kunle Olukotun. 2026{\natexlab{a}}.
+\newblock \href {https://arxiv.org/abs/2510.04618} {Agentic context
+  engineering: Evolving contexts for self-improving language models}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Zhang et~al.(2026{\natexlab{b}})Zhang, Liu, Wang, Zhang, Zhu, and
+  Li}]{zhang2026darwintod}
+Shuyu Zhang, Yujie Liu, Xinru Wang, Cheng Zhang, Yanmin Zhu, and Bin Li.
+  2026{\natexlab{b}}.
+\newblock \href {https://doi.org/10.18653/v1/2026.acl-long.2050} {{DarwinTOD}:
+  {LLM}-driven lifelong self-evolution for task-oriented dialog systems}.
+\newblock In \emph{Proceedings of the 64th Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 44295--44332.
+
+\bibitem[{Zhao et~al.(2024)Zhao, Huang, Xu, Lin, Liu, and
+  Huang}]{zhao2024expel}
+Andrew Zhao, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, and Gao
+  Huang. 2024.
+\newblock \href {https://arxiv.org/abs/2308.10144} {Expel: Llm agents are
+  experiential learners}.
+\newblock In \emph{Proceedings of the 38th AAAI Conference on Artificial
+  Intelligence (AAAI 2024)}.
+
+\bibitem[{Zhao et~al.(2026{\natexlab{a}})Zhao, Wang, Zhao, Huang, Lu, Liu, Lin,
+  Rajmohan, and Zhang}]{zhao2026gmpo}
+ChenZhuo Zhao, Xinda Wang, Pu~Zhao, Yue Huang, Junting Lu, Ziqian Liu, Qingwei
+  Lin, Saravan Rajmohan, and Dongmei Zhang. 2026{\natexlab{a}}.
+\newblock \href {https://doi.org/10.18653/v1/2026.acl-long.1089}
+  {Gradient-guided multi-judge prompt optimization}.
+\newblock In \emph{Proceedings of the 64th Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 23744--23773.
+
+\bibitem[{Zhao et~al.(2026{\natexlab{b}})Zhao, Zhang, Qiao, Lv, Li, and
+  Ju}]{zhao2026biasaware}
+Yuanpei Zhao, Haowei Zhang, Ziyue Qiao, Jiancheng Lv, Mao Li, and Wei Ju.
+  2026{\natexlab{b}}.
+\newblock \href {https://doi.org/10.18653/2026.findings-emnlp.2055} {Bias-aware
+  orchestration: Role-specialized multi-agent collaboration of heterogeneous
+  {LLM}s}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  {EMNLP} 2026}, pages 43768--43782.
+
+\bibitem[{Zheng et~al.(2023)Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li,
+  Li, Xing, Zhang, Gonzalez, and Stoica}]{zheng2023judging}
+Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao
+  Zhuang, Zi~Lin, Zhuohan Li, Dacheng Li, Eric~P. Xing, Hao Zhang, Joseph~E.
+  Gonzalez, and Ion Stoica. 2023.
+\newblock \href {https://arxiv.org/abs/2306.05685} {Judging llm-as-a-judge with
+  mt-bench and chatbot arena}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36
+  (NeurIPS 2023), Datasets and Benchmarks Track}.
+
+\bibitem[{Zhou et~al.(2024)Zhou, Yan, Shlapentokh-Rothman, Wang, and
+  Wang}]{zhou2024lats}
+Andy Zhou, Kai Yan, Michal Shlapentokh-Rothman, Haohan Wang, and Yu-Xiong Wang.
+  2024.
+\newblock \href {https://arxiv.org/abs/2310.04406} {Language agent tree search
+  unifies reasoning, acting, and planning in language models}.
+\newblock In \emph{International Conference on Machine Learning (ICML)}.
+
+\bibitem[{Zhou et~al.(2023)Zhou, Muresanu, Han, Paster, Pitis, Chan, and
+  Ba}]{zhou2023ape}
+Yongchao Zhou, Andrei~Ioan Muresanu, Ziwen Han, Keiran Paster, Silviu Pitis,
+  Harris Chan, and Jimmy Ba. 2023.
+\newblock \href {https://arxiv.org/abs/2211.01910} {Large language models are
+  human-level prompt engineers}.
+\newblock In \emph{The Eleventh International Conference on Learning
+  Representations ({ICLR})}.
+
+\end{thebibliography}

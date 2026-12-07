@@ -1,1 +1,3 @@
 docs/projects/appendix/XiaoAI/**/*.md filter=git-crypt diff=git-crypt
+docs/projects/appendix/XiaoAI/**/*.tex filter=git-crypt diff=git-crypt
+docs/projects/appendix/XiaoAI/**/*.yaml filter=git-crypt diff=git-crypt
