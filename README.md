@@ -35,21 +35,35 @@ AI Infra：训练、推理、服务化与可观测性
 .
 ├── .github/workflows/deploy.yml  # GitHub Pages 自动部署
 ├── .vitepress/
-│   ├── config.mjs                # VitePress 配置
+│   ├── config.mjs                # VitePress 配置（导航、构建排除）
 │   └── sidebar.mjs               # 根据 docs/ 自动生成侧边栏
 ├── docs/                         # 唯一的 Markdown 内容源
 │   ├── foundation/               # 基础能力
-│   ├── llm/                      # 大模型
-│   ├── rag/                      # RAG
-│   ├── agent/                    # Agent
-│   ├── ai-infra/                 # AI Infra
-│   ├── projects/                 # 项目与实验
+│   ├── dsa/                      # 数据结构与算法
+│   ├── llm/                      # 大模型（含 pretraining/ 预训练系列）
+│   ├── rag/                      # RAG（含 retrieval/ 检索与重排系列）
+│   ├── agent/                    # 智能体
+│   ├── rf/                       # 强化学习（含 ppo-notes/、llm-post-training/、exp/）
+│   ├── ai-infra/                 # AI Infra（含 milvus-notes/ 概念速查）
+│   ├── projects/                 # 项目实践（mi-badcase/、qgis/）
 │   ├── paper-reading/            # 论文阅读
 │   ├── interview/                # 面试准备
+│   ├── public/                   # 静态下载资源（PDF、幻灯片、笔记本）
 │   ├── index.md                  # 博客首页
 │   └── roadmap.md                # 学习路线
 ├── package.json
 └── package-lock.json
+```
+
+每个分区的结构约定：
+
+```text
+docs/<分区>/
+├── index.md        # 分区入口（一级标题就是侧边栏分组名）
+├── <文章>.md       # 成品文章，直接进侧边栏
+├── <系列>/         # 系列子栏目：index.md 导读 + 系列文章
+├── appendix/       # 写作素材：讲稿、实验代码、原始记录（不进侧边栏、不进构建）
+└── static/         # 图片等静态资产
 ```
 
 ## 本地运行
@@ -88,9 +102,11 @@ docs/llm/transformer.md
 
 1. 目录会自动变成可折叠分组，文件名会自动转成页面标题。
 2. 页面标题优先使用 frontmatter 的 `title`，其次使用第一个一级标题，最后使用文件名。
-3. `index.md` 会成为对应目录的入口，不会在分组中重复显示。
+3. `index.md`（或 `README.md`）会成为对应目录的入口，不会在分组中重复显示。
 4. 需要调整顺序时，在 frontmatter 中添加 `order`；不想出现在侧边栏时添加 `sidebar: false`。
-5. 文件名建议使用小写 kebab-case，例如 `attention-mechanism.md`。
+5. `appendix/`、`static/`、`test/`、`tmp/` 等素材目录与隐藏文件不进侧边栏；素材页可加 `search: false` 退出站内搜索。
+6. 不公开的内容（如 `docs/projects/appendix/XiaoAI/`、求职材料、实验代码工作区）在 `.vitepress/config.mjs` 的 `srcExclude` 中整体排除构建。
+7. 文件名建议使用小写 kebab-case，例如 `attention-mechanism.md`。
 
 可选的 frontmatter：
 

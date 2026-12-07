@@ -14,6 +14,18 @@ export default defineConfig({
   base: normalizedBase,
   srcDir: 'docs',
   lastUpdated: true,
+  // 写作素材与不公开内容不参与构建：
+  // - XiaoAI/**（git-crypt 加密，不开源）与紧邻的 XiaoAIClaw 学习教程
+  // - agent/appendix/rsi/rsi.md（本地素材，.gitignore 已排除）
+  // - interview/appendix/**（求职计划与 JD 原文等私人材料）
+  // - rf/appendix/verl/**（实验代码工作区，不是网页内容）
+  srcExclude: [
+    'projects/appendix/XiaoAI/**',
+    'projects/appendix/README.md',
+    'agent/appendix/rsi/rsi.md',
+    'interview/appendix/**',
+    'rf/appendix/verl/**'
+  ],
   ignoreDeadLinks: [
     /\.cpp$/,
     /\.cxx$/,
@@ -22,21 +34,23 @@ export default defineConfig({
     /\.h$/,
     /\.hpp$/,
     /\.hxx$/,
-    // rf/ppo.md 指向"多臂老虎机"说明页，目标尚未创建；建好该页面后可移除此条
-    /ppo\/multi-armed/,
-    // rf/index.md 链接到 PPT 的 .html 导出，VitePress 不把 .html 当页面；暂忽略，后续如需在站点打开请把该 html 移到 public/ 下用绝对路径链接
-    /Policy_Gradient_%E5%88%B0%E5%BA%95%E5%9C%A8%E4%BC%98%E5%8C%96%E4%BB%80%E4%B9%88/
+    // PPT/幻灯片导出与实验笔记本放在 public/ 下，作为下载文件而非页面
+    /\/slides\//,
+    /\.ipynb$/
   ],
 
   themeConfig: {
     siteTitle: 'AI Learning Blog',
     nav: [
-      { text: '首页', link: '/' },
       { text: '学习路线', link: '/roadmap' },
       { text: '大模型', link: '/llm/' },
+      { text: 'RAG', link: '/rag/' },
       { text: '智能体', link: '/agent/' },
       { text: '强化学习', link: '/rf/' },
-      { text: '数据结构', link: '/dsa/' },
+      { text: 'AI Infra', link: '/ai-infra/' },
+      { text: '项目实践', link: '/projects/' },
+      { text: '论文阅读', link: '/paper-reading/' },
+      { text: '面试准备', link: '/interview/' },
       { text: 'GitHub', link: 'https://github.com/fish-wc/ai-learning-blog' }
     ],
 

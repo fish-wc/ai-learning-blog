@@ -24,11 +24,15 @@ features:
 
 <!-- markdownlint-disable MD033 MD041 -->
 <div class="home-links">
+  <a href="./foundation/">基础能力</a>
+  <a href="./dsa/">数据结构</a>
   <a href="./llm/">大模型</a>
   <a href="./rag/">RAG</a>
   <a href="./agent/">智能体</a>
+  <a href="./rf/">强化学习</a>
   <a href="./ai-infra/">AI Infra</a>
   <a href="./projects/">项目实践</a>
+  <a href="./paper-reading/">论文阅读</a>
   <a href="./interview/">面试准备</a>
 </div>
 

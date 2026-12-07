@@ -1,5 +1,5 @@
 ---
-order: 40
+order: 50
 ---
 
 # 智能体
@@ -14,11 +14,8 @@ Agent 的核心不是让模型“自由发挥”，而是把模型能力放进�
 - LangGraph 等框架的抽象、调试和持久化。
 - 轨迹评测、任务成功率、延迟、成本和安全防护。
 
-已有的 [LangGraph 基础测试](/agent/langgraph-basic) 会保留在这里，后续可以逐步补充完整实验。
+已有笔记：
 
-测试一下多级目录：[多级目录](/agent/test/test)
+- [Agent 与 LLM Workflow：架构边界、Agent Loop 及工具使用范式](./agent-vs-workflow.md)
 
-
-# 学习目录
-
-## 智能体与工作流的区别
+另见论文阅读中的 [ReAct 论文精读](/paper-reading/ReAct)。

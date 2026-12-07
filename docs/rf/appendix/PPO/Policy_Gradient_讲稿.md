@@ -1,3 +1,7 @@
+---
+search: false
+---
+
 # 《Policy Gradient 到底在优化什么？》讲稿
 
 > 配套幻灯片：`Policy_Gradient_到底在优化什么.html`（共 6 页）

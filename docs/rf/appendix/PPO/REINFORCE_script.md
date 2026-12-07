@@ -10,6 +10,7 @@ tags:
   - Advantage
   - PPO
 math: true
+search: false
 ---
 
 # PPT 制作脚本
@@ -56,7 +57,7 @@ $$
 
 ## 第3页，Policy Gradient 章节回顾
 
-回顾上一章节[policy gradient](./Policy_Gradient.md)，策略梯度的优化目标，希望环境给轨迹的奖励的期望最大，轨迹的出现满足概率分布$p_\theta(\tau)$，表达式如下：
+回顾上一章节[policy gradient](../../ppo-notes/policy-gradient.md)，策略梯度的优化目标，希望环境给轨迹的奖励的期望最大，轨迹的出现满足概率分布$p_\theta(\tau)$，表达式如下：
 
 $$
 J(\theta)

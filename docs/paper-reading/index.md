@@ -1,5 +1,5 @@
 ---
-order: 70
+order: 90
 ---
 
 # 论文阅读
@@ -16,5 +16,5 @@ order: 70
 
 现有阅读记录：
 
-- [第一次阅读](/paper-reading/read1)
-- [第二次阅读](/paper-reading/read2)
+- [ReAct 论文精读：语言推理与工具行动的协同机制](./ReAct.md)
+- [AgentX](./agentx.md)

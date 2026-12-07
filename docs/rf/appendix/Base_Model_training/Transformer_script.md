@@ -11,6 +11,7 @@ tags:
   - feed forward network
   - cross attention mechanism
   - resnet
+search: false
 ---
 
 # ppt 目录

@@ -6,6 +6,7 @@ categories:
 tags:
   - 监督微调
 math: true
+order: 1
 ---
 
 # 从“会续写”到“会听指令”：LLM 指令微调（SFT）完整理解——《LLMs from Scratch》第 7 章学习笔记
@@ -2407,4 +2408,4 @@ $$
 ![alt text](static/sft/image.png)
 
 
-针对交叉熵部分的笔记。[笔记](./static/sft/CrossEntropy)
+针对交叉熵部分的笔记。[笔记](./cross-entropy.md)

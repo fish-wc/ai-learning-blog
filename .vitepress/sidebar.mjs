@@ -4,7 +4,17 @@ import { fileURLToPath } from 'node:url'
 
 const CONTENT_ROOT = fileURLToPath(new URL('../docs', import.meta.url))
 const MARKDOWN_EXTENSION = '.md'
-const HIDDEN_PREFIX = '_'
+const HIDDEN_PREFIXES = ['_', '.']
+// 素材目录：讲稿、实验代码、原始记录等写作素材，只归档不进侧边栏。
+const EXCLUDED_DIRECTORIES = new Set([
+  'appendix',
+  'static',
+  'test',
+  'tmp',
+  'node_modules',
+  '__pycache__',
+  'XiaoAI'
+])
 
 /**
  * Build the VitePress sidebar from the docs directory.
@@ -16,6 +26,12 @@ const HIDDEN_PREFIX = '_'
  * order: 1
  * sidebar: false
  * ---
+ *
+ * Conventions:
+ * - `index.md` (or `README.md`) is the landing page of its directory and is
+ *   shown as the group link instead of a child item.
+ * - Directories listed in EXCLUDED_DIRECTORIES are authoring material and are
+ *   never shown in the sidebar.
  */
 export function getSidebar() {
   return scanDirectory(CONTENT_ROOT, '')
@@ -28,7 +44,8 @@ function scanDirectory(directory, relativeDirectory) {
 
   return fs
     .readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => !entry.name.startsWith(HIDDEN_PREFIX))
+    .filter((entry) => !HIDDEN_PREFIXES.some((prefix) => entry.name.startsWith(prefix)))
+    .filter((entry) => !(entry.isDirectory() && EXCLUDED_DIRECTORIES.has(entry.name)))
     .map((entry) => {
       const absolutePath = path.join(directory, entry.name)
       const relativePath = path.posix.join(relativeDirectory, entry.name)
@@ -63,7 +80,7 @@ function scanDirectory(directory, relativeDirectory) {
       if (metadata.sidebar === false) return null
 
       const name = path.basename(entry.name, MARKDOWN_EXTENSION)
-      const isIndex = name.toLowerCase() === 'index'
+      const isIndex = name.toLowerCase() === 'index' || name.toLowerCase() === 'readme'
       const link = makeLink(relativePath, relativeDirectory, isIndex)
 
       return {

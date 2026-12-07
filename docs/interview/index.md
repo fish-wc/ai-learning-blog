@@ -1,5 +1,5 @@
 ---
-order: 80
+order: 100
 ---
 
 # 面试准备
@@ -17,9 +17,14 @@ order: 80
 
 写出自己的答案后，再补充标准概念和反例；对于系统设计题，先画出最小可行架构，再逐步讨论规模扩大后的瓶颈。
 
+## 岗位 JD 反推学习路线
 
-## 投递情况
-2026.9.14 投递腾讯犀牛鸟人才计划。
+- [从岗位 JD 反推学习路线：大模型推理/训练优化工程师应该学什么？](./kstar.md)
+- [从 JD 反推学习路线：面向腾讯犀牛鸟 / 大模型研究型岗位的「1 天、1 周、1 个月、半年」学习规划](./tencent.md)
 
-2026.9.15 投递[快手kstar人才计划](./appendix/kuaishou/kstar)。[官网链接](https://campus.kuaishou.cn/recruit/campus/e/#/campus/job-info/11169)
+## 项目复盘
+
+- [从 Terminal Agent 数据到 SFT：大模型 Agent 后训练实践](./iflytek.md)
+- [从企业文档到可追溯问答：RAG 链路优化实践](./qingyan.md)
+- [科大讯飞 Terminal Agent 实习技术深度复盘报告](./科大讯飞_Terminal_Agent_实习技术深度复盘.md)
 

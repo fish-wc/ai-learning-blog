@@ -10,6 +10,7 @@ tags:
   - rnn
   - lstm
   - transformer architecture
+search: false
 ---
 
 # PPT 制作目录
